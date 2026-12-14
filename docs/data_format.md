@@ -1,5 +1,14 @@
 # Configuration and output data contract
 
+Status (2026-12-14): physical configuration loading, static model preparation,
+both solver backends and console benchmarks are implemented. Optional benchmark
+records use JSON; CSV is no longer generated. The simulation CLI reports final
+states without file output. `iter_frames` yields independent signed pressure
+frames and times for preprocessing any scenario. The general result
+directory and Manim sections below are planned contracts; general receiver
+validation/output and strict rejection of all unknown/variant config keys remain
+later work. No completed animation output is produced by `scripts/simulate.py`.
+
 ## 1. Configuration schema (TOML)
 
 Each of the four `configs/0*.toml` files is a complete, standalone scenario. Use Python's standard-library `tomllib` to load it in binary mode. Reject unknown fields, missing required fields and invalid values rather than silently guessing. The physical scenario schema is version `2`. Coordinates and physical quantities use SI units.
@@ -95,11 +104,19 @@ Manim must consume completed result files; it must never call the time-stepping 
 
 ## 4. Performance results
 
-Write `results/benchmarks/timings.csv` (one row per measured repeat) with columns:
+The benchmark prints results to the console by default and creates no files.
+With an explicit `--output NEW_DIRECTORY`, `timings.json` contains an array of
+records with the following fields (one record per measured repeat):
 
 `scenario_id,nx,ny,h_m,dt_s,updates,dtype,backend,threads,repeat,elapsed_s`
 
-Store machine/software information in adjacent `environment.json`. Derive median, spread, speedup, efficiency and visited-cell throughput in analysis code; never replace raw timings with aggregates. The thread count for `serial` is 1. No wavefield file is required for a benchmark.
+Adjacent `environment.json` stores the scenario configuration, resolved workload,
+machine/software facts, validation errors and summaries (median/spread, speedup,
+efficiency and visited-cell throughput). Raw repeats remain available separately
+from summaries. The serial thread count is 1. Existing output directories are
+refused and partial failures retain `status="incomplete"`. No snapshots or CSV
+files are written. The CSV referenced by the earlier experiment record is a
+historical artifact from the previous runner.
 
 ## References
 

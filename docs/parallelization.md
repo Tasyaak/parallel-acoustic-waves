@@ -19,25 +19,44 @@ Use row-wise partitioning of C-contiguous arrays: parallelize `j` (rows), keep `
 
 Use the same masked face stencil, coefficient precomputation, precision, pulse initialization and buffer rotation for both. A single shared scalar stencil helper may be inlined, or matching kernels may be used with tests against drift. Keep `fastmath=False` for both initially. Do not compare pure Python against parallel JIT as evidence of parallel speedup.
 
-Illustrative kernel structure (pseudocode, not a complete implementation):
+Implemented in [solver.py](../src/acoustic_waves/solver.py): `serial_update` and
+`parallel_update`, also exported as `update_serial` and `update_parallel`. Both
+accumulate face differences in order j-1, j+1, i-1, i+1. The parallel decorator is
+`njit(cache=True, parallel=True, fastmath=False)` and only the outer loop uses
+`prange`. Low-level calls require matching C-contiguous arrays and three distinct
+pressure buffers; callers own validation and must not mutate inputs during a call.
 
-```python
-@njit(parallel=True)
-def update_parallel(prev, curr, nxt, fluid, a, b, d):
-    ny, nx = curr.shape
-    for j in prange(ny):
-        for i in range(nx):
-            if not fluid[j, i]:
-                nxt[j, i] = 0
-                continue
-            center = curr[j, i]
-            flux = 0.0
-            # Add neighbor - center for each in-bounds fluid face.
-            # Use explicitly checked indices; never read a solid neighbor.
-            nxt[j, i] = a[j, i]*center + b[j, i]*prev[j, i] + d[j, i]*flux
+`run_parallel(model, recurrence_steps, dtype=np.float64, threads=None)` reuses
+`create_serial_state` and the serial Taylor initializer. It returns levels k and
+k+1 after k recurrences, including p0/p1 when k=0. It accepts nonnegative integer
+counts and positive integer threads up to Numba's initialized maximum, rejecting
+booleans and fractional values before setup. A requested thread count is temporary
+and restored in `finally`, including after setup or stepping errors. `None` uses
+the caller's current setting. Importing the package does not select a threading
+layer or set thread environment variables. The serial public API is unchanged.
+
+`iter_frames` uses these same prepared buffers and kernels to expose signed
+pressure snapshots for preprocessing; its copies and thread-restoration points
+are outside the benchmark path. It restores threads before every yield so a
+consumer can pause or stop iteration safely. Initial/final inclusion, strides,
+time levels, buffer ownership and both backends are tested. The runnable
+`examples/iterate_frames.py` demonstrates consumption without rendering or saving.
+
+The maximum thread pool size cannot be enlarged by `set_num_threads`. If needed,
+set the process maximum before Python starts. Example from PowerShell (subject to
+available hardware):
+
+```powershell
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && NUMBA_NUM_THREADS=4 .venv/bin/python scripts/simulate.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --steps 100'
 ```
 
-The placeholder flux must be implemented as specified in [numerical_method.md](numerical_method.md). The serial kernel uses the same operations with `range`. Each timed step includes the stencil and the buffer rotation.
+Fresh `scripts/inspect_parallel.py --types` diagnostics on 2026-12-14 identified
+the row loop as parallel for float32 and float64 and reported an already optimal
+parallel structure with no allocation hoisting. Type reports show float32
+neighbor differences and `a*curr+b*prev`, but a float64 flux accumulator, promoted
+`d*flux` and final sum before casting to float32 storage. This matches the serial
+baseline and must be retained when interpreting timings. See the
+[measured validation and timing](experiments.md#9-engine-validation-and-representative-timing-2026-12-14).
 
 ### Optional optimizations, in order
 
@@ -60,6 +79,15 @@ Use scenario 04 for strong scaling. Use the grid/worker/step settings in `config
 Warm up both JIT backends using the same dtype/layout and the parallel runtime for each requested thread count. Exclude compilation, configuration, geometry, coefficient precomputation and pulse sampling, allocation, initial Taylor state, output, visualization and validation scans from the core timing. Start timing immediately before the first recurrence update, stop after the final buffer rotation, with synchronous kernel completion. Reinitialize buffers outside the timer for each repeat. The configured benchmark count means recurrence updates after initialization ($p^1$ already exists). Include all per-step loop and dispatch costs. Report optional end-to-end timing separately.
 
 Use `time.perf_counter()` and at least five measured repeats. Report median and spread (e.g. min/max or interquartile range). Rotate or randomize measurement order if possible; record CPU model, core/thread counts, RAM, OS, Python/NumPy/Numba versions, dtype, grid, number of updates, Numba threading layer and effective threads. A benchmark run need not complete the full physical scenario: it is a controlled update-count test with output disabled. Across different grid sizes the time step scales with $h$ and the simulated physical duration changes; do not label this weak scaling or equal-time comparison.
+
+The implemented runner is console-only by default. It accepts a physical config
+through `--scenario` and explicit workload overrides; the default strong-scaling
+case remains scenario 04. Each invocation compares serial and parallel on the
+same resolved workload and validates both final pressure levels. No CSV or plots
+are produced. An explicit `--output` saves optional JSON records. The small
+`configs/benchmark_smoke.toml` and `tests/test_execution.py -k benchmark` examples
+check the pipeline, including rejection of an intentionally incorrect parallel
+result; smoke-test timings are not performance evidence.
 
 For $P$ threads, with median serial runtime $T_s$ and parallel runtime $T_P$:
 

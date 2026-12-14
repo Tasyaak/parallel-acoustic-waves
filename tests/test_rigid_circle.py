@@ -6,10 +6,11 @@ import numpy as np
 from acoustic_waves.config import ObstacleConfig, PulseConfig, SpongeConfig, load_config
 from acoustic_waves.grid import Grid
 from acoustic_waves.model import build_model
-from acoustic_waves.solver import create_serial_state, serial_update
+from acoustic_waves.solver import create_serial_state
 
 
-def test_circle_mask_and_pressure_remain_symmetric_without_solid_leakage():
+def test_circle_mask_and_pressure_remain_symmetric_without_solid_leakage(update):
+    """Check that both backends preserve circle symmetry and keep solid pressure exactly zero."""
     base = load_config(
         Path(__file__).resolve().parents[1] / "configs" / "03_homogeneous_circle.toml"
     )
@@ -34,7 +35,7 @@ def test_circle_mask_and_pressure_remain_symmetric_without_solid_leakage():
     assert np.all(curr[~fluid] == 0.0)
 
     for _ in range(model.n_steps - 1):
-        serial_update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
+        update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
         assert np.all(nxt[~fluid] == 0.0)
         assert np.allclose(nxt, nxt[::-1, :], rtol=1e-12, atol=1e-12)
         prev, curr, nxt = curr, nxt, prev

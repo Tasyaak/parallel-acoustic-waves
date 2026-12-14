@@ -13,7 +13,7 @@ from acoustic_waves.config import (
 from acoustic_waves.energy import staggered_energy
 from acoustic_waves.grid import Grid
 from acoustic_waves.model import build_model
-from acoustic_waves.solver import create_serial_state, serial_update
+from acoustic_waves.solver import create_serial_state
 
 
 def _small_scenario01(duration):
@@ -31,7 +31,7 @@ def _small_scenario01(duration):
     return build_model(cfg)
 
 
-def _advance(model, record_receiver=False):
+def _advance(model, update, record_receiver=False):
     state, coef = create_serial_state(model, dtype=np.float64)
     prev, curr, nxt = state.prev, state.curr, state.next
     j = int(round(model.config.receivers[0].y / model.grid.h - 0.5))
@@ -43,7 +43,7 @@ def _advance(model, record_receiver=False):
 
     energy = staggered_energy(curr, prev, model.c, model.fluid_mask, model.grid.h, model.dt)
     for step in range(1, model.n_steps):
-        serial_update(
+        update(
             prev,
             curr,
             nxt,
@@ -59,16 +59,18 @@ def _advance(model, record_receiver=False):
     return trace, energy
 
 
-def test_scenario01_receiver_peak_arrives_at_expected_travel_time():
+def test_scenario01_receiver_peak_arrives_at_expected_travel_time(update):
+    """Check that the pulse travels 40 m to a receiver at the configured sound speed."""
     model = _small_scenario01(duration=0.056)
-    trace, _ = _advance(model, record_receiver=True)
+    trace, _ = _advance(model, update, record_receiver=True)
 
     peak_time = int(np.argmax(np.abs(trace))) * model.dt
     expected_time = 40.0 / model.config.medium.c_upper
     assert peak_time == pytest.approx(expected_time, abs=0.005)
 
 
-def test_scenario01_sponge_reduces_energy_after_wave_reaches_boundary():
+def test_scenario01_sponge_reduces_energy_after_wave_reaches_boundary(update):
+    """Verify that the sponge removes substantial energy after the wave reaches the boundary."""
     model = _small_scenario01(duration=0.16)
     state, _ = create_serial_state(model, dtype=np.float64)
     initial_energy = staggered_energy(
@@ -80,6 +82,6 @@ def test_scenario01_sponge_reduces_energy_after_wave_reaches_boundary():
         model.dt,
     )
 
-    _, final_energy = _advance(model)
+    _, final_energy = _advance(model, update)
 
     assert final_energy < 0.8 * initial_energy

@@ -3,10 +3,10 @@ import pytest
 
 from acoustic_waves.grid import Grid
 from acoustic_waves.operators import build_coefficients
-from acoustic_waves.solver import initialize_first_step, serial_update
+from acoustic_waves.solver import initialize_first_step
 
 
-def _plane_wave_traces():
+def _plane_wave_traces(update):
     grid = Grid.from_size(lx=6.0, ly=1500.0, h=2.0)
     h = grid.h
     dt = 0.0004
@@ -39,7 +39,7 @@ def _plane_wave_traces():
     nxt = np.empty_like(p0)
     updates = round(0.34 / dt) - 1
     for _ in range(updates):
-        serial_update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
+        update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
         prev, curr, nxt = curr, nxt, prev
         upper_trace.append(curr[upper_j, 0])
         lower_trace.append(curr[lower_j, 0])
@@ -53,8 +53,9 @@ def _window_peak(times, trace, center, half_width=0.02):
     return float(np.max(np.abs(trace[window])))
 
 
-def test_normal_incidence_interface_reflection_and_transmission():
-    times, upper, lower = _plane_wave_traces()
+def test_normal_incidence_interface_reflection_and_transmission(update):
+    """Compare reflected/transmitted amplitude magnitudes with the planar interface theory."""
+    times, upper, lower = _plane_wave_traces(update)
     c1, c2 = 1500.0, 2500.0
     interface_y = 600.0
     source_y = 901.0

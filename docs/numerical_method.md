@@ -68,6 +68,16 @@ The energy is nonnegative under a strict CFL bound and is conserved for unforced
 
 ## 6. Receivers and execution contract
 
+Implementation status (2026-12-14): the model, coefficients, masked reference
+operator, Taylor initialization, serial/parallel stepping and energy diagnostics
+are implemented. Both runners return the previous/current levels after a requested
+number of recurrences. The minimal CLI reports final states. `iter_frames` yields
+owned pressure copies at the requested stride, including the initial/final levels,
+with physical time and unchanged signed fields for preprocessing. It works with
+either backend and any valid physical config. The receiver and streamed output
+steps below remain the integration contract for later work;
+`measure_sponge.py` has only an experiment-specific sampler.
+
 Sample receivers by bilinear interpolation from the surrounding cell centers. Reject receiver coordinates outside the interpolation region or with any solid contributing cell (zero-weight corners need not contribute). Use fixed physical coordinates on all grids. Store one sample per receiver per time level in a visualization/verification run; benchmark runs omit receiver sampling.
 
 1. Validate configuration and build grid, mask, speed, sponge and receiver interpolation weights.

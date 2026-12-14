@@ -4,10 +4,11 @@ import pytest
 from acoustic_waves.energy import staggered_energy
 from acoustic_waves.grid import Grid, check_cfl
 from acoustic_waves.operators import build_coefficients
-from acoustic_waves.solver import initialize_first_step, serial_update
+from acoustic_waves.solver import initialize_first_step
 
 
-def test_high_frequency_mode_remains_stable_at_operational_cfl_limit():
+def test_high_frequency_mode_remains_stable_at_operational_cfl_limit(update):
+    """Check bounded pressure and conserved energy at CFL 0.65 for both backends."""
     grid = Grid.from_size(lx=40.0, ly=32.0, h=1.0)
     h = grid.h
     c0 = 1.0
@@ -28,7 +29,7 @@ def test_high_frequency_mode_remains_stable_at_operational_cfl_limit():
     nxt = np.empty_like(curr)
 
     for _ in range(500):
-        serial_update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
+        update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
         prev, curr, nxt = curr, nxt, prev
 
     final_energy = staggered_energy(curr, prev, c, fluid, h, dt)

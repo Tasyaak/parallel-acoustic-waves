@@ -2,10 +2,9 @@ import numpy as np
 
 from acoustic_waves.grid import Grid
 from acoustic_waves.operators import build_coefficients
-from acoustic_waves.solver import serial_update
 
 
-def _relative_mode_error(cells_per_side):
+def _relative_mode_error(cells_per_side, update):
     lx = ly = 1.0
     c0 = 1.0
     h = lx / cells_per_side
@@ -28,15 +27,16 @@ def _relative_mode_error(cells_per_side):
     curr = mode * np.cos(omega * dt)
     nxt = np.empty_like(curr)
     for _ in range(steps - 1):
-        serial_update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
+        update(prev, curr, nxt, fluid, coef.a, coef.b, coef.d)
         prev, curr, nxt = curr, nxt, prev
 
     exact = mode * np.cos(omega * final_time)
     return np.linalg.norm(curr - exact) / np.linalg.norm(exact)
 
 
-def test_smooth_neumann_mode_converges_at_second_order():
-    errors = [_relative_mode_error(n) for n in (20, 40, 80)]
+def test_smooth_neumann_mode_converges_at_second_order(update):
+    """Verify second-order convergence toward an analytic Neumann mode for both backends."""
+    errors = [_relative_mode_error(n, update) for n in (20, 40, 80)]
     refinement_ratios = [errors[i] / errors[i + 1] for i in range(2)]
 
     assert all(error > 0.0 for error in errors)

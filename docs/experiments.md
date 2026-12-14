@@ -63,4 +63,140 @@ Plot median elapsed time, speedup, efficiency and visited-cell throughput agains
 
 ## 8. Acceptance and deliverables
 
-Required: all four scenario configs, serial and Numba-parallel solvers, boundary, initial pulse, mask and receiver tests, numerical evidence from scenarios 01–03, an animation of scenario 04, benchmark CSV and plots, and clear instructions to reproduce results. The numerical tolerance targets above are provisional until experiments are actually run: document any failure, investigate it, and report a justified adjustment rather than silently relaxing thresholds. A visually attractive animation alone is not numerical verification.
+Required: all four scenario configs, serial and Numba-parallel solvers, boundary, initial pulse, mask and receiver tests, numerical evidence from scenarios 01–03, an animation of scenario 04, reproducible benchmark data and clear instructions. Plotting and rendering are separate later tasks. The numerical tolerance targets above are provisional until experiments are actually run: document any failure, investigate it, and report a justified adjustment rather than silently relaxing thresholds. A visually attractive animation alone is not numerical verification.
+
+## 9. Engine validation and representative timing (2026-12-14)
+
+This measurement extends local HEAD `f86bf64`; the pre-existing README WSL change
+was preserved. The baseline suite passed 40 cases in 22.46 s and baseline Ruff
+passed. After adding the parallel engine and execution tools, the complete suite
+passed 83 cases in 8.22 s on the final rerun and Ruff passed. Suite durations include differing cache
+states and are not solver performance comparisons. No dependencies were installed
+or synchronized for these checks.
+
+New parallel tests compare one and 75 recurrence steps with compiled serial and
+the NumPy reference on asymmetric layered/damped masked grids in both dtypes.
+They exercise 1/2/4 threads, fluid corners, flat solid faces, an isolated cell,
+large/NaN solid input sentinels, input ownership, recurrence indexing, contiguity,
+repeatability and thread validation/restoration after success and exceptions.
+They also check reduced-circle backend agreement and the supplied layered-circle
+case for float32/float64 agreement. Targets remain scaled maximum errors 1e-11
+(float64) and 1e-5 (float32); no tolerance was relaxed.
+
+Existing energy conservation/dissipation, smooth Neumann-mode convergence,
+operational-CFL stability, planar interface amplitudes, circle symmetry/solid zeros
+and reduced scenario-01 travel/sponge tests now run independently with both
+kernels (up to four threads for parallel cases). The interface check uses absolute
+peak magnitudes; reflection sign and +1 flat-wall reflection are not established
+by that test. General receiver/output indexing remains unimplemented.
+
+Actual commands used from PowerShell in the prepared environment:
+
+```powershell
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/ruff check .'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && mkdir -p results/diagnostics && .venv/bin/python scripts/inspect_parallel.py --types > results/diagnostics/parallel.txt'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/simulate.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --dtype float32 --steps 100'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/simulate.py --config configs/04_layered_circle.toml --backend serial --dtype float32 --steps 100'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python benchmarks/benchmark.py --config configs/benchmark.toml --h 4'
+```
+
+Both simulation CLI calls reported a 1000×750 grid, previous/final levels 100/101,
+final time 0.0404 s, finite fields, zero solid values and maximum absolute final
+pressure 0.285103291273 Pa. These were final-state checks, with no simulation
+output files. Diagnostics for fresh float32/float64 specializations identified the
+outer row `prange` as parallel (loop IDs 0/1) with an already optimal parallel
+structure. Type inspection confirmed the serial baseline's mixed precision:
+float32 differences and `a*curr+b*prev`, float64 flux accumulation and `d*flux`,
+then an output cast. Both kernels retain `fastmath=False`.
+
+The representative benchmark used scenario 04 with its 410 m sponge, h=4 m,
+dt=0.0008 s, float32 arrays and 500 recurrences after p1 (final level 501,
+time 0.4008 s). Each backend/count had five repeats, with measurement order
+rotated each repeat. All 25 final previous/current pairs had maximum absolute
+difference **0.0** from the compiled serial reference on this machine; fields were
+finite and solid zeros exact. This observed equality is not a portable bitwise
+guarantee.
+
+Environment: AMD Ryzen 5 5600H, six physical cores / 12 logical processors
+(also checked with Windows `Get-CimInstance Win32_Processor`), WSL Ubuntu on
+Linux 6.18.58.1-microsoft-standard-WSL2, Python 3.12.16, NumPy 2.2.6, Numba 0.64.0,
+OpenMP threading layer (`omp`). WSL exposed 12 affinity CPUs and six core IDs,
+7,986,761,728 bytes RAM; Windows reported 16,487,870,464 bytes RAM. Numba maximum
+and original count were 12; actual parallel counts were 1/2/4/8 with none skipped,
+and the original count was restored. Eight threads are a logical-thread extension
+beyond the six physical cores. Affinity was not pinned and this was an ordinary
+desktop/WSL session, so timing variation and host scheduling remain relevant.
+
+| Backend | Threads | Median s | Min–max s | Speedup vs serial | Efficiency | Million visited cells/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Serial | 1 | 0.517701 | 0.508600–0.594703 | 1.000 | 1.000 | 181.09 |
+| Parallel | 1 | 0.533696 | 0.520327–0.536975 | 0.970 | 0.970 | 175.66 |
+| Parallel | 2 | 0.299293 | 0.284195–0.381371 | 1.730 | 0.865 | 313.24 |
+| Parallel | 4 | 0.235261 | 0.201572–0.255309 | 2.201 | 0.550 | 398.49 |
+| Parallel | 8 | 0.199717 | 0.156304–0.341762 | 2.592 | 0.324 | 469.41 |
+
+The parallel one-thread median is about 3% slower than serial. Scaling is
+sublinear and the eight-thread spread is large. Per-step parallel dispatch and
+synchronization, memory traffic and host scheduling are possible limits; this
+run does not isolate their individual costs. No counters or bandwidth experiment
+was performed, and these results imply no speedup guarantee on another grid or
+machine.
+
+Historical raw repeats from that earlier runner are in [timings.csv](../results/benchmarks/timings.csv), with
+[environment.json](../results/benchmarks/environment.json) holding versions,
+topology, thread limits, skipped counts, validation errors and summaries.
+[Diagnostic output](../results/diagnostics/parallel.txt) includes the parallel
+and type reports. These generated files are local and Git-ignored. The current
+runner prints to the console by default and can save JSON when explicitly
+requested; it no longer generates CSV. The commands above record the earlier
+measurement rather than the current output format. No new performance runs were
+collected during the subsequent runnable-tools update below.
+
+The same timed function performs synchronous kernel calls and buffer rotation
+for both backends. Setup, JIT, allocation/reset, Taylor initialization, spare-buffer
+cleanup, diagnostics, validation and I/O are excluded. Both include normal Python
+per-step dispatch. Throughput counts all visited cells, including solids. The
+runner supports the configured h=4/2/1 m sweep and optional 0.5 m grid, but only
+h=4 m was measured here. Fixed recurrence counts across h are neither weak scaling
+nor equal physical duration. Benchmark plots, streamed general output, production
+receiver traces, the complete scenario-04 animation and full-grid sponge reruns
+remain later work. The older 21.71 dB sponge result in section 3 was not rerun.
+
+## 10. Runnable benchmark checks and frame interface
+
+After the user's follow-up, benchmarks became console-only by default. Scenario,
+grid spacing, thread counts, update count, repeat count and compute dtype can be
+overridden at execution without changing physical configs. An optional explicit
+`--output` saves raw JSON timings and environment/validation/summaries. No CSV,
+plots or animations are generated by the current tools. The numerical kernels
+and fair timed region are unchanged from section 9.
+
+`configs/benchmark_smoke.toml` provides a short serial/parallel pipeline example.
+Automated checks run each of the four physical scenarios on a reduced grid and
+verify paired timing records, numerical agreement, resolved settings, skipped
+counts and thread restoration. A deliberately broken parallel update is rejected
+and cannot mark a report complete. Another check runs the console-only path and
+asserts that it creates no run files. These are functionality tests, not newly
+measured speedup results.
+
+`iter_frames` exposes `(step,time_s,pressure)` copies for a teammate's preprocessing
+or exporter code. It uses the same initialization, coefficients and kernels, with
+initial/final frames included even when the last step misses the requested stride.
+All four configs work with the runnable `examples/iterate_frames.py`; that example
+checks frames without saving or rendering. Frame tests cover both backends and
+dtypes, exact requested time levels, full-duration defaults, independent buffers,
+zero solids and thread restoration while paused/closed or after errors. The full
+streamed file writer and Manim remain later work; the iterator does not claim to
+produce the completed output directory described in data_format.md.
+
+Verification: 123 pytest cases passed in 10.28 s and Ruff passed using the existing
+WSL environment without installing or synchronizing packages. Purpose docstrings
+are included for the new tests. Reproduce the benchmark checks and try the frame
+interface from PowerShell:
+
+```powershell
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q tests/test_execution.py -k benchmark'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python benchmarks/benchmark.py --config configs/benchmark_smoke.toml'
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python examples/iterate_frames.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --steps 100 --stride 10'
+```
