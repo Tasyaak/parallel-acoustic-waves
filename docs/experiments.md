@@ -2,7 +2,7 @@
 
 ## 1. Shared setup
 
-All four scenarios start from the same compact initial pressure profile with zero pressure rate. The pulse is centered at (850, 750) m, has radius 80 m and continuous peak pressure 1 Pa. The box measures 2000 by 1500 m. At spacing 2 m the grid has 1000 by 750 cells. A time step of 0.0004 s gives 3000 steps to 1.2 s and 301 snapshots at stride 10. The quadratic sponge is 200 m wide with side-edge damping 180 per second.
+All four scenarios start from the same compact initial pressure profile with zero pressure rate. The pulse is centered at (850, 750) m, has radius 80 m and continuous peak pressure 1 Pa. The box measures 2000 by 1500 m. At spacing 2 m the grid has 1000 by 750 cells. A time step of 0.0004 s gives 3000 steps to 1.2 s and 301 snapshots at stride 10. The quadratic sponge is 410 m wide with side-edge damping 180 per second.
 
 Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. Layered cases have the same speed above y = 600 m and 2500 m/s below it. The Courant numbers are 0.3 and 0.5, respectively. Scenarios 03 and 04 use the same rigid circle centered at (1350, 750) m, radius 100 m. Its lowest point is at y = 650 m. Comparing cases in pairs isolates the effect of each change.
 
@@ -30,7 +30,7 @@ Expected observations: concentric circular wavefronts in 2D, constant travel spe
 
 **Symmetry:** the initial pulse, domain in y and sponge are symmetric around y=750. Compare pressure with its vertical reflection over the complete box, using a normalized L2 error when the field is nonzero. The paired receiver traces `circle_lower_side` and `circle_upper_side` should agree within numerical roundoff. Radial symmetry in the physical interior is approximate on a Cartesian grid and before boundary effects arrive.
 
-**Sponge:** run a diagnostic variant with damping disabled (`sigma_max_s_inv = 0`) and the same initial pulse and outer closure. Extend both runs to 1.6 s if needed. Compare late receiver amplitudes and the discrete energy from the first half-step onward. A practical initial objective is at least 20 dB reduction of late reflected amplitude at `left_far`, using a window selected around the first left-wall return, relative to the undamped run; report the window and achieved attenuation. This is a tuning target, not a claim of a reflectionless boundary. Adjust the common sponge settings for all four scenarios if necessary and record the change.
+**Sponge:** run `uv run --locked python scripts/measure_sponge.py` to compare scenario 01 with damping disabled and with the configured sponge, using float64 and bilinear sampling at `left_far`. The first left-wall return is measured over 0.80–0.96 s. With a 200 m sponge, the measured peaks were 0.0510179 Pa undamped and 0.0137370 Pa damped (11.40 dB), below the provisional 20 dB objective. Sweeping the common width while keeping `sigma_max_s_inv = 180` gave 21.71 dB at 410 m; all four scenario configs now use that width. The updated measured damped peak was 0.00418847 Pa (21.71 dB reduction). This meets the tuning target for this window; it is not a claim of a reflectionless boundary. Compare discrete energy from the first half-step onward when reviewing other windows or settings.
 
 ## 4. Scenario 02 — two-layer medium
 
