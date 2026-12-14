@@ -1,0 +1,70 @@
+# Complete standalone physical scenario. All dimensional quantities use SI units.
+schema_version = 2
+scenario_id = "04_layered_circle"
+
+[grid]
+lx_m = 2000.0
+ly_m = 1500.0
+h_m = 2.0
+
+[time]
+dt_s = 0.0004
+duration_s = 1.2
+
+[medium]
+density_kg_m3 = 1000.0
+kind = "layered"
+interface_y_m = 600.0
+c_lower_m_s = 2500.0
+c_upper_m_s = 1500.0
+
+[initial_pulse]
+x_m = 850.0
+y_m = 750.0
+radius_m = 80.0
+amplitude_pa = 1.0
+
+[boundary]
+sponge_width_m = 200.0
+sigma_max_s_inv = 180.0
+
+[[obstacles]]
+id = "upper_circle"
+center_m = [1350.0, 750.0]
+radius_m = 100.0
+
+[[receivers]]
+id = "left_near"
+position_m = [650.0, 750.0]
+
+[[receivers]]
+id = "left_far"
+position_m = [450.0, 750.0]
+
+[[receivers]]
+id = "above_pulse"
+position_m = [850.0, 850.0]
+
+[[receivers]]
+id = "below_interface"
+position_m = [850.0, 450.0]
+
+[[receivers]]
+id = "circle_lower_side"
+position_m = [1150.0, 650.0]
+
+[[receivers]]
+id = "circle_upper_side"
+position_m = [1150.0, 850.0]
+
+[[receivers]]
+id = "behind_circle"
+position_m = [1650.0, 750.0]
+
+[[receivers]]
+id = "below_pulse"
+position_m = [850.0, 550.0]
+
+[output]
+snapshot_stride = 10
+dtype = "float32"

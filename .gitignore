@@ -1,0 +1,34 @@
+# Local environments
+.venv/
+.env
+.env.local
+
+# Python bytecode, Numba caches, build artifacts
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+*.egg-info/
+build/
+dist/
+
+# Test and tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# Generated numerical and Manim outputs (regenerate from tracked configs)
+/results/
+/media/
+
+# Local editor / operating-system state
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keep pyproject.toml, .python-version and uv.lock tracked.

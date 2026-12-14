@@ -1,0 +1,21 @@
+# Performance specification, not a physical scenario.
+schema_version = 1
+# Relative to this file's directory.
+scenario = "04_layered_circle.toml"
+
+[sweep]
+# nx × ny: 500×375, 1000×750, 2000×1500, 4000×3000.
+h_m = [4.0, 2.0, 1.0, 0.5]
+# dt = scenario.time.dt_s * h / scenario.grid.h_m; preserve Courant number.
+dt_policy = "scale_with_h"
+# Recurrence updates after Taylor initialization; same within each comparison.
+updates = 500
+compute_dtype = "float32"
+# The finest grid is optional if time or memory is limited.
+optional_h_m = [0.5]
+
+[timing]
+repeats = 5
+# Serial backend always runs with one worker. Skip unavailable parallel counts.
+parallel_threads = [1, 2, 4, 8]
+# No snapshot/receiver I/O or per-step diagnostics in the timed loop.
