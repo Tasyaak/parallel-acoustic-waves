@@ -15,10 +15,12 @@ Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. 
 
 ## Current verification status
 
-- **Done:** operator and serial/parallel reference tests; float32/float64 and thread-count comparisons; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; planar interface reflection/transmission amplitude magnitudes.
+- **Done:** strict unknown-key and receiver-cell validation; operator and serial/parallel reference tests; float32/float64 and thread-count comparisons; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; planar interface reflection/transmission amplitude magnitudes.
 - **Done:** scenario-01 first left-wall return attenuation is measured with the production grid and `left_far` receiver by `scripts/measure_sponge.py`.
 - **Done:** runnable serial/parallel comparisons, one representative h=4 m timing measurement and a frame iterator for all four scenarios; see sections 9–10 for evidence and limits.
-- **TODO:** production receiver travel-time comparisons, scenario-03 trace refinement at $h=4,2,1$ m, general output integration, the full timing sweep, and scenario-04 animation. Receiver-trace integration is the prerequisite for the receiver-based studies.
+- **Done:** production scenario-01 travel-time cross-correlation and scenario-03 trace refinement at $h=4,2,1$ m; see sections 3 and 5.
+- **Done:** scenario-02 reflected/transmitted receiver peak timing and h=4/2/1 m refinement; see section 4.
+- **TODO:** general output integration, the full timing sweep, and scenario-04 animation. The studies use a standalone trace sampler; a general receiver-history/output API is still not integrated.
 
 The focused unit tests verify solver mechanisms; they do not claim that every planned full-scenario observation has been measured.
 
@@ -35,7 +37,7 @@ The focused unit tests verify solver mechanisms; they do not claim that every pl
 
 Expected observations: concentric circular wavefronts in 2D, constant travel speed, no artificial scattering in the interior, and damping as waves approach the sponge. Pressure need not decay as a 3D spherical wave.
 
-**Travel time:** receivers `left_near` (650,750) and `left_far` (450,750) lie 200 and 400 m from the pulse center. The predicted differential travel time is 200/1500 = 0.13333 s. Estimate the lag using cross-correlation of the first-arrival windows (not the whole reflected trace). A provisional tolerance is 5 ms; document the window and method, and report measured error. The absolute peak time depends on the pulse width and 2D spreading.
+**Travel time:** receivers `left_near` (650,750) and `left_far` (450,750) lie 200 and 400 m from the pulse center. The predicted differential travel time is 200/1500 = 0.13333 s. The reproducible measurement is `uv run --locked python scripts/measure_receiver_studies.py --threads 4`. It samples bilinearly from float64 parallel frames every 0.0008 s and cross-correlates windows centered on the predicted arrivals: 0.07920–0.18747 s at `left_near` and 0.21253–0.32080 s at `left_far`. The measured differential is 0.13333 s, with a 0.000 ms residual at 0.8 ms sample resolution, within the provisional 5 ms tolerance. The absolute peak time depends on pulse width and 2D spreading.
 
 **Symmetry:** the initial pulse, domain in y and sponge are symmetric around y=750. Compare pressure with its vertical reflection over the complete box, using a normalized L2 error when the field is nonzero. The paired receiver traces `circle_lower_side` and `circle_upper_side` should agree within numerical roundoff. Radial symmetry in the physical interior is approximate on a Cartesian grid and before boundary effects arrive.
 
@@ -45,7 +47,17 @@ Expected observations: concentric circular wavefronts in 2D, constant travel spe
 
 Expected observations: reflected wave in upper medium, transmitted wave moving faster in lower medium, refraction, and possibly critical-angle/head-wave phenomena. No rigid objects are present.
 
-Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,850), subtract the homogeneous trace to isolate the interface-induced contribution before outer-boundary returns. Measured from the pulse center at time zero, the normal reflected path is 400 m, giving 0.26667 s. At `below_interface` (850,450), the center-based transmitted travel time is 150/1500 + 150/2500 = 0.160 s. The first possible continuum signal comes from the nearest edge of the 80 m support, at (400 - 80)/1500 = 0.21333 s for reflection and (150 - 80)/1500 + 150/2500 = 0.10667 s for transmission. The profile tapers to zero at that edge. Report which peak or onset is picked, its offset from the appropriate reference, and its change under refinement. Off-axis receivers may have refracted paths, so do not use straight-line distance with a single velocity. The separate planar-wave unit test currently verifies the normal-incidence amplitude coefficients within 5%; production radial-pulse receiver timing remains TODO.
+Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,850), subtract the homogeneous trace to isolate the interface-induced contribution before outer-boundary returns. Measured from the pulse center at time zero, the normal reflected path is 400 m, giving 0.26667 s. At `below_interface` (850,450), the center-based transmitted travel time is 150/1500 + 150/2500 = 0.160 s. The first possible continuum signal comes from the nearest edge of the 80 m support, at (400 - 80)/1500 = 0.21333 s for reflection and (150 - 80)/1500 + 150/2500 = 0.10667 s for transmission. The profile tapers to zero at that edge. Off-axis receivers may have refracted paths, so do not use straight-line distance with a single velocity.
+
+**Measured arrivals:** run `uv run --locked python scripts/measure_receiver_studies.py --threads 4`. The script streams float64 frames for scenarios 01 and 02 at h=4, 2 and 1 m, dt=0.0008, 0.0004 and 0.0002 s, and samples their traces at common 0.0008 s intervals through 0.4 s. It picks the largest absolute sample in the reflection window 0.21253–0.32080 s, transmission window 0.10587–0.21413 s, and homogeneous-reference window 0.14587–0.25413 s. At `above_pulse`, the peak of `scenario02 - scenario01` is 0.0211–0.0213 Pa at 0.2568 s for every spacing, 9.87 ms earlier than the 0.26667 s center-path reference. At `below_interface`, the scenario-02 transmitted peak is 0.1157–0.1166 Pa; compare its timing with the scenario-01 homogeneous peak:
+
+| h (m) | Reflected difference peak (s) | Offset from 0.26667 s (ms) | Transmitted peak (s) | Offset from 0.160 s (ms) | Homogeneous below peak (s) |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 0.2568 | -9.87 | 0.1512 | -8.8 | 0.1912 |
+| 2 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
+| 1 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
+
+The transmitted-to-homogeneous peak shift is -40.0 ms at each spacing, matching the difference between the two center-path references on these sampled traces. These are peak picks, not continuum onset picks; the support-edge arrival estimates above are earlier. Peak times are quantized at the common 0.8 ms sample interval, so identical h=2 and h=1 picks do not establish sub-millisecond convergence. The separate planar-wave unit test verifies normal-incidence amplitude magnitudes within 5%; do not infer those coefficients from raw 2D receiver peaks.
 
 For a quantitative interface-amplitude check, use a small auxiliary 1D planar-wave test of the same stencil (or a y-dependent field constant along x with reflecting side boundaries and no side damping). Use an incident traveling pulse and extract incident/reflected/transmitted signals before unrelated boundary returns. The expected normal-incidence pressure coefficients are +0.25 and +1.25. Use 5% relative error as an initial target for each coefficient; refine if necessary. Do not equate the raw reflected/direct amplitude ratio of the 2D radial-pulse traces to 0.25 because spreading differs.
 
@@ -58,7 +70,16 @@ Expected observations: reflection from the illuminated side, waves bending aroun
 - Verify +1 pressure reflection in an auxiliary flat rigid-wall test with normal incidence and time-separated pulses, using the same zero-flux face rule. This is an exact plane-wall benchmark, not an exact analytical solution for the circle.
 - Run the circle case with h = 4, 2 and 1 m and dt = 0.0008, 0.0004 and 0.0002 s, respectively. Use common physical receiver coordinates, float64 and trace-only output if needed. Compare at the common coarse time samples over 0–0.8 s (or the full 1.2 s if affordable). Report relative L2 trace differences for adjacent resolutions using a nonzero reference norm. The fine-grid result is a numerical reference, not an exact solution. Seek decreasing differences for informative receivers; staircase geometry can yield irregular convergence. Do not impose a global second-order rate at the circle.
 
-The reduced-grid symmetry and solid-sentinel test is implemented. The multi-resolution receiver-trace comparison is still TODO and depends on receiver-history support.
+**Measured refinement:** `scripts/measure_receiver_studies.py` streamed float64 frames from the parallel backend (4 threads) into bilinear samples; it did not retain wavefield histories. At all four common receiver coordinates it compared 1001 samples from 0 to 0.8 s at 0.0008 s intervals. Relative L2 errors are normalized by the finer trace in each pair:
+
+| Receiver | h=4 m vs h=2 m | h=2 m vs h=1 m |
+|---|---:|---:|
+| `left_far` | 3.353% | 0.808% |
+| `circle_lower_side` | 5.071% | 0.677% |
+| `circle_upper_side` | 5.071% | 0.677% |
+| `behind_circle` | 10.162% | 3.576% |
+
+The paired side receivers agree to floating-point precision, and adjacent-grid differences decrease at each listed receiver. This is evidence for these traces and interval only, not a global convergence order or an exact-solution comparison. The reduced-grid symmetry and solid-sentinel tests are also implemented; general receiver-history/output integration remains TODO.
 
 ## 6. Scenario 04 - layered medium with one rigid circle
 
@@ -100,6 +121,11 @@ and reduced scenario-01 travel/sponge tests now run independently with both
 kernels (up to four threads for parallel cases). The interface check uses absolute
 peak magnitudes; reflection sign and +1 flat-wall reflection are not established
 by that test. General receiver/output indexing remains unimplemented.
+
+The latest run after strict unknown-key and receiver-cell validation passed 135
+pytest cases using `python -m pytest`; Ruff also passed. The subsequent standalone
+production receiver studies are reported in sections 3–5; a general receiver
+history/output interface remains unintegrated.
 
 Actual commands used from PowerShell in the prepared environment:
 
@@ -170,9 +196,10 @@ cleanup, diagnostics, validation and I/O are excluded. Both include normal Pytho
 per-step dispatch. Throughput counts all visited cells, including solids. The
 runner supports the configured h=4/2/1 m sweep and optional 0.5 m grid, but only
 h=4 m was measured here. Fixed recurrence counts across h are neither weak scaling
-nor equal physical duration. Benchmark plots, streamed general output, production
-receiver traces, the complete scenario-04 animation and full-grid sponge reruns
-remain later work. The older 21.71 dB sponge result in section 3 was not rerun.
+nor equal physical duration. Benchmark plots, streamed general output, the complete
+scenario-04 animation and full-grid sponge reruns remain later work. Production
+scenario-01/02/03 receiver traces are reported in sections 3–5. The older 21.71 dB
+sponge result in section 3 was not rerun.
 
 ## 10. Runnable benchmark checks and frame interface
 
@@ -201,10 +228,11 @@ zero solids and thread restoration while paused/closed or after errors. The full
 streamed file writer and Manim remain later work; the iterator does not claim to
 produce the completed output directory described in data_format.md.
 
-Verification: 123 pytest cases passed in 10.28 s and Ruff passed using the existing
-WSL environment without installing or synchronizing packages. Purpose docstrings
-are included for the new tests. Reproduce the benchmark checks and try the frame
-interface from PowerShell:
+At the engine-integration checkpoint, 123 pytest cases passed in 10.28 s and Ruff
+passed using the existing WSL environment without installing or synchronizing
+packages. After adding strict config and receiver-cell validation, the latest run
+passed 135 cases with Ruff passing. Purpose docstrings are included for the tests.
+Reproduce the benchmark checks and try the frame interface from PowerShell:
 
 ```powershell
 wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q tests/test_execution.py -k benchmark'

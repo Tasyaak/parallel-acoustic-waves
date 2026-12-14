@@ -66,7 +66,7 @@ masked-neighbor arithmetic and `fastmath=False`. Both reuse the initial pulse,
 Taylor first step, coefficients and three pressure buffers. The supplied 410 m
 sponge, constant density and single-circle geometry are unchanged.
 
-Local verification: 123 pytest cases passed and Ruff passed in the prepared WSL
+Local verification: 135 pytest cases passed and Ruff passed in the prepared WSL
 environment. Tests include independent NumPy, energy, smooth-mode convergence,
 CFL, interface-amplitude and rigid-mask checks for the parallel path. Fresh Numba
 diagnostics identify the outer row loop as parallel. Float32 arrays retain the
@@ -77,9 +77,9 @@ Median times were 0.517701 s serial and 0.533696/0.299293/0.235261/0.199717 s
 parallel at 1/2/4/8 threads on a Ryzen 5 5600H under WSL2. Eight threads exceed
 the host's six physical cores. See [measured evidence](docs/experiments.md#9-engine-validation-and-representative-timing-2026-12-14)
 for spreads, environment, commands and limitations. Other benchmark grids remain
-unmeasured. General receiver/output integration and Manim remain planned. The
-simulation CLI reports final states; `iter_frames` supplies signed pressure frames
-for a teammate's preprocessing/export code. No plots or animations are generated.
+unmeasured. General receiver/output integration and Manim remain planned. A
+standalone study script samples traces from `iter_frames`; the simulation CLI still
+reports final states, and no plots or animations are generated.
 
 ## Environment setup
 
@@ -269,16 +269,17 @@ No completed animation run or general receiver API is claimed by this CLI.
 | Grid, configuration, model geometry, masked operators and serial solver | Done | Core solver, rigid mask, sponge, initialization and buffer rotation | — |
 | Numerical unit checks | Done | Operators, energy identity, near-limit CFL, smooth-mode convergence, interface amplitude magnitudes, dtype/backend agreement and reduced-grid circle checks | — |
 | Scenario 01 sponge absorption | Done | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py` | — |
-| Strict unknown-key and receiver-cell config validation | TODO | Parser does not yet reject unknown keys or validate all interpolation cells | Config checks |
-| Full receiver-trace studies | TODO | Production travel-time comparison and scenario 03 grid refinement | Receiver traces |
+| Strict unknown-key and receiver-cell config validation | Done | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells | — |
+| Scenario 01/03 receiver-trace studies | Done | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py` | — |
+| Scenario 02 interface-arrival validation | Done | Reflected/transmitted peak timing and h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py` | — |
 | Parallel solver and serial/parallel comparison | Done | Row-wise `prange`, matching arithmetic, thread control and correctness tests | — |
 | Simulation CLI and frame iterator | Done | Final-state reports and independent signed pressure frames for all four scenarios | — |
 | General result writer | TODO | Streamed snapshots, metadata and receiver histories are not integrated | Output API |
 | Benchmark runner | Done | Console comparisons, optional JSON records, smoke checks and one representative measured grid | — |
-| Full benchmark sweep and plots | TODO | Other grid sizes remain unmeasured; plotting is a separate task | Further measurements/analysis |
+| Full benchmark sweep and plots | TODO | Other grid sizes remain unmeasured; plotting is a separate task | Benchmark results |
 | Scenario 04 Manim animation | TODO | No completed-run reader or scene yet | Result files |
 
-The numerical checks are unit-scale verification, not a substitute for the outstanding production receiver-trace studies. The measured sponge result is a numerical simulation result, not an experimental measurement.
+The numerical checks are unit-scale verification, not a substitute for production observations. The measured sponge and receiver-trace results are numerical simulation results, not experimental measurements. General receiver/output integration remains TODO.
 
 ## Team responsibilities and milestones
 

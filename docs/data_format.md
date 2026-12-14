@@ -5,15 +5,14 @@ both solver backends and console benchmarks are implemented. Optional benchmark
 records use JSON; CSV is no longer generated. The simulation CLI reports final
 states without file output. `iter_frames` yields independent signed pressure
 frames and times for preprocessing any scenario. The general result
-directory and Manim sections below are planned contracts; general receiver
-validation/output and strict rejection of all unknown/variant config keys remain
-later work. No completed animation output is produced by `scripts/simulate.py`.
+directory and Manim sections below are planned contracts. Unknown-key rejection
+and receiver interpolation-bound/solid-cell validation are implemented; receiver
+sampling/history output and Manim remain later work. No completed animation
+output is produced by `scripts/simulate.py`.
 
 ## 1. Configuration schema (TOML)
 
 The target contract is for each of the four `configs/0*.toml` files to be a complete, standalone scenario. Use Python's standard-library `tomllib` to load it in binary mode. Reject unknown fields, missing required fields and invalid values rather than silently guessing. The physical scenario schema is version `2`. Coordinates and physical quantities use SI units.
-
-**Implementation status:** `load_config` and model construction are implemented for the supplied scenarios. The NPY/JSON result writer, run-directory validation, receiver interpolation/history integration and Manim reader described here are still the target contract, not available commands. Unknown-key rejection and validation of receiver interpolation cells also remain TODO.
 
 | Section/key | Type | Meaning |
 |---|---|---|
