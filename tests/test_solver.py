@@ -89,3 +89,15 @@ def test_run_serial_preserves_state_and_rejects_negative_steps(dtype):
 
     with pytest.raises(ValueError, match="recurrence_steps"):
         run_serial(model, recurrence_steps=-1, dtype=dtype)
+
+
+def test_float32_and_float64_agree_on_layered_circle_scenario():
+    model = build_model(load_config(CONFIG_DIR / "04_layered_circle.toml"))
+    reference = run_serial(model, recurrence_steps=100, dtype=np.float64)
+    single = run_serial(model, recurrence_steps=100, dtype=np.float32)
+
+    scale = max(1.0, float(np.max(np.abs(reference[1]))))
+    for p64, p32 in zip(reference, single, strict=True):
+        assert np.isfinite(p32).all()
+        assert np.max(np.abs(p32.astype(np.float64) - p64)) <= 1e-5 * scale
+        assert np.all(p32[~model.fluid_mask] == 0.0)
