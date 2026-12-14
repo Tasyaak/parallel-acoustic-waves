@@ -40,12 +40,12 @@ def test_sponge_profile(m01):
     s = m01.sigma
     ny, nx = s.shape
     assert s[ny // 2, nx // 2] == 0.0
-    # corner cell center is 1 m from both edges, w = 200 m, smax = 180 1/s
-    assert s[0, 0] == pytest.approx(2 * 180.0 * (1 - 1 / 200) ** 2)
-    assert s[ny // 2, 0] == pytest.approx(180.0 * (1 - 1 / 200) ** 2)
-    # sponge ends where the distance to the edge reaches w: x_99 = 199 m, x_100 = 201 m
-    assert s[ny // 2, 99] > 0.0
-    assert s[ny // 2, 100] == 0.0
+    # Corner cell center is 1 m from both edges, w = 410 m, smax = 180 1/s.
+    assert s[0, 0] == pytest.approx(2 * 180.0 * (1 - 1 / 410) ** 2)
+    assert s[ny // 2, 0] == pytest.approx(180.0 * (1 - 1 / 410) ** 2)
+    # Sponge ends where the distance to the edge reaches w: x_204 = 409 m, x_205 = 411 m.
+    assert s[ny // 2, 204] > 0.0
+    assert s[ny // 2, 205] == 0.0
     # symmetric under left-right and up-down reflection
     assert np.allclose(s, s[:, ::-1])
     assert np.allclose(s, s[::-1, :])
