@@ -4,6 +4,8 @@
 
 Compare a compiled serial and a compiled shared-memory parallel implementation of the same explicit finite-difference solver. Measure the speedup of the spatial pressure update within one simulation. No GPU, implicit solver, or MPI implementation is required.
 
+**Implementation status:** the compiled serial kernel is implemented in `src/acoustic_waves/solver.py` and is the reference for correctness. The `prange` backend, serial/parallel comparison, benchmark runner and performance results remain TODO.
+
 ## 2. Dependencies and task decomposition
 
 At time $n$, every fluid cell reads only its own previous value, the current field at itself and its face neighbors, and immutable coefficients. Each cell writes a unique location in the next buffer. Thus the spatial stencil has independent writes and may be executed concurrently. Solid cells also receive their zero sentinel. Time levels are dependent and must remain ordered; finish the spatial update before rotating buffers. No worker may overwrite a value read by another worker in the current step.

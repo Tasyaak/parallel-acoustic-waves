@@ -67,6 +67,8 @@ $$\sigma(x,y)=\sigma_{\max}\left[\max(0,1-d_x/w)^2+\max(0,1-d_y/w)^2\right].$$
 
 The rate at a corner can approach $2\sigma_{\max}$. Set a homogeneous Neumann condition at the *outermost* box boundary. Outgoing waves should be attenuated before reaching it; residual reflections are possible from the sponge and outer closure. This is an approximate absorbing treatment, not an exact nonreflecting boundary or a physical attenuation model. Verify its effectiveness numerically.
 
+The current four scenario configurations use $w=410$ m and $\sigma_{\max}=180$ s$^{-1}$. This width was selected after the scenario-01 first-return test reached 21.71 dB attenuation; see [experiments.md](experiments.md). The sponge remains an approximate boundary treatment.
+
 ## 7. Energy and interpretation
 
 For the source-free continuous model, a useful quadratic wave-equation energy is
@@ -78,6 +80,10 @@ With the stated rigid and outer conditions, integration by parts yields
 $$\frac{d\mathcal E}{dt}=-2\int_\Omega\sigma c^{-2}p_t^2\,dA.$$
 
 This is a mathematical energy diagnostic (not the physical acoustic energy in joules). In source-free undamped calculations it is conserved continuously; with a sponge it is nonincreasing continuously. Use the discrete diagnostic in [numerical_method.md](numerical_method.md) rather than requiring exact conservation of arbitrary sampled approximations.
+
+## Implementation status
+
+The baseline model builder implements the pulse, homogeneous/layered speed map, stair-step disk mask and quadratic sponge. It does not model pressure inside the obstacle or claim a physical measurement; production receiver histories and the combined scenario-04 visualization remain pending.
 
 ## References
 

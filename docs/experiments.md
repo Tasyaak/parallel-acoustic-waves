@@ -13,6 +13,14 @@ Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. 
 | 03 | `03_homogeneous_circle.toml` | Verify rigid boundary implementation and scattering |
 | 04 | `04_layered_circle.toml` | Final scientific visualization and strong-scaling benchmark |
 
+## Current verification status
+
+- **Done:** operator and serial-kernel reference tests; float32/float64 comparison; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; planar interface reflection/transmission coefficients.
+- **Done:** scenario-01 first left-wall return attenuation is measured with the production grid and `left_far` receiver by `scripts/measure_sponge.py`.
+- **TODO:** production receiver travel-time comparisons, scenario-03 trace refinement at $h=4,2,1$ m, output integration, parallel correctness/performance, and scenario-04 animation. Receiver-trace integration is the prerequisite for the receiver-based studies.
+
+The focused unit tests verify solver mechanisms; they do not claim that every planned full-scenario observation has been measured.
+
 ## 2. Numerical unit tests (before production runs)
 
 - A constant pressure field has zero masked Laplacian, including beside rigid walls, outer faces and across the layer interface. Check that the sum of `L_h p` over fluid cells is approximately zero and its quadratic form is nonpositive for random fields.
@@ -36,7 +44,7 @@ Expected observations: concentric circular wavefronts in 2D, constant travel spe
 
 Expected observations: reflected wave in upper medium, transmitted wave moving faster in lower medium, refraction, and possibly critical-angle/head-wave phenomena. No rigid objects are present.
 
-Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,850), subtract the homogeneous trace to isolate the interface-induced contribution before outer-boundary returns. Measured from the pulse center at time zero, the normal reflected path is 400 m, giving 0.26667 s. At `below_interface` (850,450), the center-based transmitted travel time is 150/1500 + 150/2500 = 0.160 s. The first possible continuum signal comes from the nearest edge of the 80 m support, at (400 - 80)/1500 = 0.21333 s for reflection and (150 - 80)/1500 + 150/2500 = 0.10667 s for transmission. The profile tapers to zero at that edge. Report which peak or onset is picked, its offset from the appropriate reference, and its change under refinement. Off-axis receivers may have refracted paths, so do not use straight-line distance with a single velocity.
+Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,850), subtract the homogeneous trace to isolate the interface-induced contribution before outer-boundary returns. Measured from the pulse center at time zero, the normal reflected path is 400 m, giving 0.26667 s. At `below_interface` (850,450), the center-based transmitted travel time is 150/1500 + 150/2500 = 0.160 s. The first possible continuum signal comes from the nearest edge of the 80 m support, at (400 - 80)/1500 = 0.21333 s for reflection and (150 - 80)/1500 + 150/2500 = 0.10667 s for transmission. The profile tapers to zero at that edge. Report which peak or onset is picked, its offset from the appropriate reference, and its change under refinement. Off-axis receivers may have refracted paths, so do not use straight-line distance with a single velocity. The separate planar-wave unit test currently verifies the normal-incidence amplitude coefficients within 5%; production radial-pulse receiver timing remains TODO.
 
 For a quantitative interface-amplitude check, use a small auxiliary 1D planar-wave test of the same stencil (or a y-dependent field constant along x with reflecting side boundaries and no side damping). Use an incident traveling pulse and extract incident/reflected/transmitted signals before unrelated boundary returns. The expected normal-incidence pressure coefficients are +0.25 and +1.25. Use 5% relative error as an initial target for each coefficient; refine if necessary. Do not equate the raw reflected/direct amplitude ratio of the 2D radial-pulse traces to 0.25 because spreading differs.
 
@@ -48,6 +56,8 @@ Expected observations: reflection from the illuminated side, waves bending aroun
 - Compare against scenario 01. The difference is the scattered field **only at points that are fluid in both cases**; do not subtract into the solid interior. At `behind_circle` (1650,750), the direct path is obstructed. Compare early amplitudes and delayed/diffracted arrivals with the unobstructed reference; avoid asserting an exact arrival time or permanent silence.
 - Verify +1 pressure reflection in an auxiliary flat rigid-wall test with normal incidence and time-separated pulses, using the same zero-flux face rule. This is an exact plane-wall benchmark, not an exact analytical solution for the circle.
 - Run the circle case with h = 4, 2 and 1 m and dt = 0.0008, 0.0004 and 0.0002 s, respectively. Use common physical receiver coordinates, float64 and trace-only output if needed. Compare at the common coarse time samples over 0–0.8 s (or the full 1.2 s if affordable). Report relative L2 trace differences for adjacent resolutions using a nonzero reference norm. The fine-grid result is a numerical reference, not an exact solution. Seek decreasing differences for informative receivers; staircase geometry can yield irregular convergence. Do not impose a global second-order rate at the circle.
+
+The reduced-grid symmetry and solid-sentinel test is implemented. The multi-resolution receiver-trace comparison is still TODO and depends on receiver-history support.
 
 ## 6. Scenario 04 - layered medium with one rigid circle
 

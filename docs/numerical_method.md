@@ -77,3 +77,7 @@ Sample receivers by bilinear interpolation from the surrounding cell centers. Re
 5. Reject nonfinite fields in verification runs. Exclude diagnostic scans, I/O and rendering from the core timing loop.
 
 Complexity is $O(N_xN_y)$ per update and $O(N_xN_y)$ live solver memory, excluding saved histories. See [parallelization.md](parallelization.md) and [data_format.md](data_format.md).
+
+### Implementation status
+
+The grid, masked NumPy reference operator, coefficient builder, Taylor initialization, compiled serial recurrence, buffer rotation and float64 staggered-energy diagnostics are implemented and covered by tests. `run_serial` currently returns the final two pressure levels; receiver interpolation, time-history/snapshot writing and a parallel backend are not yet integrated.
