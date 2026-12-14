@@ -47,14 +47,16 @@ def _plane_wave_traces(update):
     return np.arange(len(upper_trace)) * dt, np.asarray(upper_trace), np.asarray(lower_trace)
 
 
-def _window_peak(times, trace, center, half_width=0.02):
+def _window_signed_peak(times, trace, center, half_width=0.02):
     window = np.abs(times - center) <= half_width
     assert np.any(window)
-    return float(np.max(np.abs(trace[window])))
+    indices = np.flatnonzero(window)
+    peak_index = indices[int(np.argmax(np.abs(trace[indices])))]
+    return float(trace[peak_index])
 
 
 def test_normal_incidence_interface_reflection_and_transmission(update):
-    """Compare reflected/transmitted amplitude magnitudes with the planar interface theory."""
+    """Check signed planar reflection/transmission coefficients against theory."""
     times, upper, lower = _plane_wave_traces(update)
     c1, c2 = 1500.0, 2500.0
     interface_y = 600.0
@@ -67,11 +69,12 @@ def test_normal_incidence_interface_reflection_and_transmission(update):
     transmitted_time = (
         (source_y - interface_y) / c1 + (interface_y - lower_probe_y) / c2
     )
-    incident = _window_peak(times, upper, incident_time)
-    reflected = _window_peak(times, upper, reflected_time)
-    transmitted = _window_peak(times, lower, transmitted_time)
+    incident = _window_signed_peak(times, upper, incident_time)
+    reflected = _window_signed_peak(times, upper, reflected_time)
+    transmitted = _window_signed_peak(times, lower, transmitted_time)
 
     reflection_coefficient = reflected / incident
     transmission_coefficient = transmitted / incident
+    assert incident > 0.0
     assert reflection_coefficient == pytest.approx((c2 - c1) / (c2 + c1), rel=0.05)
     assert transmission_coefficient == pytest.approx(2 * c2 / (c1 + c2), rel=0.05)

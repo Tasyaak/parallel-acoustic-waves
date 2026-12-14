@@ -267,7 +267,7 @@ No completed animation run or general receiver API is claimed by this CLI.
 | Area | Status | Done / remaining | Waiting for |
 |---|---|---|---|
 | Grid, configuration, model geometry, masked operators and serial solver | Done | Core solver, rigid mask, sponge, initialization and buffer rotation | — |
-| Numerical unit checks | Done | Operators, energy identity, near-limit CFL, smooth-mode convergence, interface amplitude magnitudes, dtype/backend agreement and reduced-grid circle checks | — |
+| Numerical unit checks | Done | Operators, energy identity, near-limit CFL, smooth-mode convergence, signed interface coefficients, +1 rigid-wall reflection, dtype/backend agreement and reduced-grid circle checks | — |
 | Scenario 01 sponge absorption | Done | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py` | — |
 | Strict unknown-key and receiver-cell config validation | Done | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells | — |
 | Scenario 01/03 receiver-trace studies | Done | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py` | — |

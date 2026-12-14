@@ -15,7 +15,7 @@ Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. 
 
 ## Current verification status
 
-- **Done:** strict unknown-key and receiver-cell validation; operator and serial/parallel reference tests; float32/float64 and thread-count comparisons; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; planar interface reflection/transmission amplitude magnitudes.
+- **Done:** strict unknown-key and receiver-cell validation; operator and serial/parallel reference tests; float32/float64 and thread-count comparisons; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; signed planar-interface coefficients and positive unit-amplitude rigid-wall reflection.
 - **Done:** scenario-01 first left-wall return attenuation is measured with the production grid and `left_far` receiver by `scripts/measure_sponge.py`.
 - **Done:** runnable serial/parallel comparisons, one representative h=4 m timing measurement and a frame iterator for all four scenarios; see sections 9–10 for evidence and limits.
 - **Done:** production scenario-01 travel-time cross-correlation and scenario-03 trace refinement at $h=4,2,1$ m; see sections 3 and 5.
@@ -57,7 +57,7 @@ Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,8
 | 2 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
 | 1 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
 
-The transmitted-to-homogeneous peak shift is -40.0 ms at each spacing, matching the difference between the two center-path references on these sampled traces. These are peak picks, not continuum onset picks; the support-edge arrival estimates above are earlier. Peak times are quantized at the common 0.8 ms sample interval, so identical h=2 and h=1 picks do not establish sub-millisecond convergence. The separate planar-wave unit test verifies normal-incidence amplitude magnitudes within 5%; do not infer those coefficients from raw 2D receiver peaks.
+The transmitted-to-homogeneous peak shift is -40.0 ms at each spacing, matching the difference between the two center-path references on these sampled traces. These are peak picks, not continuum onset picks; the support-edge arrival estimates above are earlier. Peak times are quantized at the common 0.8 ms sample interval, so identical h=2 and h=1 picks do not establish sub-millisecond convergence. The separate planar-wave unit test verifies the signed normal-incidence coefficients +0.25 and +1.25 within 5%; do not infer those coefficients from raw 2D receiver peaks.
 
 For a quantitative interface-amplitude check, use a small auxiliary 1D planar-wave test of the same stencil (or a y-dependent field constant along x with reflecting side boundaries and no side damping). Use an incident traveling pulse and extract incident/reflected/transmitted signals before unrelated boundary returns. The expected normal-incidence pressure coefficients are +0.25 and +1.25. Use 5% relative error as an initial target for each coefficient; refine if necessary. Do not equate the raw reflected/direct amplitude ratio of the 2D radial-pulse traces to 0.25 because spreading differs.
 
@@ -67,7 +67,7 @@ Expected observations: reflection from the illuminated side, waves bending aroun
 
 - Confirm that the mask is symmetric about y=750 and that the fluid pressure/paired traces are symmetric under the same reflection (compare at nonzero field norm). The centers of the circle and the initial pulse lie on that axis; the sponge is symmetric too.
 - Compare against scenario 01. The difference is the scattered field **only at points that are fluid in both cases**; do not subtract into the solid interior. At `behind_circle` (1650,750), the direct path is obstructed. Compare early amplitudes and delayed/diffracted arrivals with the unobstructed reference; avoid asserting an exact arrival time or permanent silence.
-- Verify +1 pressure reflection in an auxiliary flat rigid-wall test with normal incidence and time-separated pulses, using the same zero-flux face rule. This is an exact plane-wall benchmark, not an exact analytical solution for the circle.
+- **Verified:** `tests/test_rigid_circle.py` checks a normally incident 1D planar pulse at a flat zero-flux wall. The signed reflected-to-incident peak ratio is positive and equals +1 within 5% for both serial and parallel updates. This is a plane-wall benchmark, not an exact analytical solution for the circle.
 - Run the circle case with h = 4, 2 and 1 m and dt = 0.0008, 0.0004 and 0.0002 s, respectively. Use common physical receiver coordinates, float64 and trace-only output if needed. Compare at the common coarse time samples over 0–0.8 s (or the full 1.2 s if affordable). Report relative L2 trace differences for adjacent resolutions using a nonzero reference norm. The fine-grid result is a numerical reference, not an exact solution. Seek decreasing differences for informative receivers; staircase geometry can yield irregular convergence. Do not impose a global second-order rate at the circle.
 
 **Measured refinement:** `scripts/measure_receiver_studies.py` streamed float64 frames from the parallel backend (4 threads) into bilinear samples; it did not retain wavefield histories. At all four common receiver coordinates it compared 1001 samples from 0 to 0.8 s at 0.0008 s intervals. Relative L2 errors are normalized by the finer trace in each pair:
@@ -116,11 +116,12 @@ case for float32/float64 agreement. Targets remain scaled maximum errors 1e-11
 (float64) and 1e-5 (float32); no tolerance was relaxed.
 
 Existing energy conservation/dissipation, smooth Neumann-mode convergence,
-operational-CFL stability, planar interface amplitudes, circle symmetry/solid zeros
-and reduced scenario-01 travel/sponge tests now run independently with both
-kernels (up to four threads for parallel cases). The interface check uses absolute
-peak magnitudes; reflection sign and +1 flat-wall reflection are not established
-by that test. General receiver/output indexing remains unimplemented.
+operational-CFL stability, circle symmetry/solid zeros and reduced scenario-01
+travel/sponge tests run independently with both kernels (up to four threads for
+parallel cases). The original planar interface test used absolute peak magnitudes;
+sign-sensitive coefficient and flat-wall checks are now covered by
+`tests/test_interface.py` and `tests/test_rigid_circle.py`. General receiver/output
+indexing remains unimplemented.
 
 The latest run after strict unknown-key and receiver-cell validation passed 135
 pytest cases using `python -m pytest`; Ruff also passed. The subsequent standalone
