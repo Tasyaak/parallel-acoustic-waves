@@ -85,6 +85,13 @@ def _section(data: dict[str, Any], key: str) -> dict[str, Any]:
     return value
 
 
+def _check_keys(table: dict[str, Any], allowed: set[str], where: str) -> None:
+    unknown = set(table) - allowed
+    if unknown:
+        names = ", ".join(sorted(unknown))
+        raise ConfigError(f"unknown key(s) in {where}: {names}")
+
+
 def _is_real(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -143,9 +150,15 @@ def _parse_medium(data: dict[str, Any]) -> MediumConfig:
     density = _number(t, "density_kg_m3", where, positive=True)
     kind = _string(t, "kind", where)
     if kind == "homogeneous":
+        _check_keys(t, {"density_kg_m3", "kind", "c_m_s"}, where)
         c = _number(t, "c_m_s", where, positive=True)
         return MediumConfig(kind, density, c, c, None)
     if kind == "layered":
+        _check_keys(
+            t,
+            {"density_kg_m3", "kind", "c_lower_m_s", "c_upper_m_s", "interface_y_m"},
+            where,
+        )
         return MediumConfig(
             kind=kind,
             density=density,
@@ -165,6 +178,7 @@ def _parse_obstacles(data: dict[str, Any]) -> tuple[ObstacleConfig, ...]:
         if not isinstance(t, dict):
             raise ConfigError(f"obstacles[{k}] must be a table")
         where = f"obstacles[{k}]"
+        _check_keys(t, {"id", "center_m", "radius_m"}, where)
         x, y = _point(t, "center_m", where)
         out.append(
             ObstacleConfig(
@@ -186,6 +200,7 @@ def _parse_receivers(data: dict[str, Any]) -> tuple[ReceiverConfig, ...]:
         if not isinstance(t, dict):
             raise ConfigError(f"receivers[{k}] must be a table")
         where = f"receivers[{k}]"
+        _check_keys(t, {"id", "position_m"}, where)
         x, y = _point(t, "position_m", where)
         out.append(ReceiverConfig(id=_string(t, "id", where), x=x, y=y))
     return tuple(out)
@@ -246,18 +261,73 @@ def _validate_geometry(
         if not (0.0 < rc.x < grid.lx and 0.0 < rc.y < grid.ly):
             raise ConfigError(f"receiver {rc.id!r} lies outside the box")
 
+        xi = rc.x / grid.h - 0.5
+        yi = rc.y / grid.h - 0.5
+        tol = 1e-12 * max(grid.nx, grid.ny)
+        if not (-tol <= xi <= grid.nx - 1 + tol and -tol <= yi <= grid.ny - 1 + tol):
+            raise ConfigError(
+                f"receiver {rc.id!r} lies outside the cell-center interpolation region"
+            )
+
+        xi = min(max(xi, 0.0), grid.nx - 1.0)
+        yi = min(max(yi, 0.0), grid.ny - 1.0)
+        i_nearest, j_nearest = round(xi), round(yi)
+        if abs(xi - i_nearest) <= tol:
+            xi = float(i_nearest)
+        if abs(yi - j_nearest) <= tol:
+            yi = float(j_nearest)
+
+        i0 = min(int(math.floor(xi)), grid.nx - 2)
+        j0 = min(int(math.floor(yi)), grid.ny - 2)
+        fx, fy = xi - i0, yi - j0
+        corners = (
+            (j0, i0, (1.0 - fx) * (1.0 - fy)),
+            (j0, i0 + 1, fx * (1.0 - fy)),
+            (j0 + 1, i0, (1.0 - fx) * fy),
+            (j0 + 1, i0 + 1, fx * fy),
+        )
+        for j, i, weight in corners:
+            if weight == 0.0:
+                continue
+            x_cell = (i + 0.5) * grid.h
+            y_cell = (j + 0.5) * grid.h
+            if any(
+                (x_cell - ob.x) ** 2 + (y_cell - ob.y) ** 2 <= ob.radius**2
+                for ob in obstacles
+            ):
+                raise ConfigError(
+                    f"receiver {rc.id!r} interpolation stencil includes a solid cell"
+                )
+
 
 # ----------------------------------------------------------------------------
 # public API
 # ----------------------------------------------------------------------------
 def parse_config(data: dict[str, Any]) -> Config:
     """Validate a parsed TOML dictionary and return a Config."""
+    _check_keys(
+        data,
+        {
+            "schema_version",
+            "scenario_id",
+            "grid",
+            "time",
+            "medium",
+            "initial_pulse",
+            "boundary",
+            "obstacles",
+            "receivers",
+            "output",
+        },
+        "top level",
+    )
     version = data.get("schema_version")
     if version != SCHEMA_VERSION:
         raise ConfigError(f"schema_version must be {SCHEMA_VERSION}, got {version!r}")
     scenario_id = _string(data, "scenario_id", "top level")
 
     g = _section(data, "grid")
+    _check_keys(g, {"lx_m", "ly_m", "h_m"}, "[grid]")
     grid = Grid.from_size(
         _number(g, "lx_m", "[grid]", positive=True),
         _number(g, "ly_m", "[grid]", positive=True),
@@ -265,12 +335,14 @@ def parse_config(data: dict[str, Any]) -> Config:
     )
 
     t = _section(data, "time")
+    _check_keys(t, {"dt_s", "duration_s"}, "[time]")
     dt = _number(t, "dt_s", "[time]", positive=True)
     duration = _number(t, "duration_s", "[time]", positive=True)
 
     medium = _parse_medium(data)
 
     p = _section(data, "initial_pulse")
+    _check_keys(p, {"x_m", "y_m", "radius_m", "amplitude_pa"}, "[initial_pulse]")
     pulse = PulseConfig(
         x=_number(p, "x_m", "[initial_pulse]"),
         y=_number(p, "y_m", "[initial_pulse]"),
@@ -279,6 +351,7 @@ def parse_config(data: dict[str, Any]) -> Config:
     )
 
     b = _section(data, "boundary")
+    _check_keys(b, {"sponge_width_m", "sigma_max_s_inv"}, "[boundary]")
     sponge = SpongeConfig(
         width=_number(b, "sponge_width_m", "[boundary]", nonnegative=True),
         sigma_max=_number(b, "sigma_max_s_inv", "[boundary]", nonnegative=True),
@@ -288,6 +361,7 @@ def parse_config(data: dict[str, Any]) -> Config:
     receivers = _parse_receivers(data)
 
     o = _section(data, "output")
+    _check_keys(o, {"snapshot_stride", "dtype"}, "[output]")
     stride_f = _number(o, "snapshot_stride", "[output]", positive=True)
     if stride_f != int(stride_f):
         raise ConfigError("snapshot_stride must be an integer")

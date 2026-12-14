@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -12,8 +13,6 @@ CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 def _modified(name: str, old: str, new: str):
     text = (CONFIG_DIR / name).read_text()
     assert old in text
-    import tomllib
-
     return tomllib.loads(text.replace(old, new))
 
 
@@ -116,3 +115,59 @@ def test_cfl_violation_rejected():
     cfg = parse_config(data)  # nu = 0.75 > 0.65
     with pytest.raises(ValueError):
         build_model(cfg)
+
+
+@pytest.mark.parametrize(
+    ("filename", "path"),
+    [
+        ("01_homogeneous.toml", ("unknown",)),
+        ("01_homogeneous.toml", ("grid", "unknown")),
+        ("01_homogeneous.toml", ("time", "unknown")),
+        ("01_homogeneous.toml", ("medium", "unknown")),
+        ("01_homogeneous.toml", ("initial_pulse", "unknown")),
+        ("01_homogeneous.toml", ("boundary", "unknown")),
+        ("01_homogeneous.toml", ("receivers", 0, "unknown")),
+        ("01_homogeneous.toml", ("output", "unknown")),
+        ("03_homogeneous_circle.toml", ("obstacles", 0, "unknown")),
+    ],
+)
+def test_unknown_config_keys_rejected(filename, path):
+    data = tomllib.loads((CONFIG_DIR / filename).read_text())
+    table = data
+    for key in path[:-1]:
+        table = table[key]
+    table[path[-1]] = True
+
+    with pytest.raises(ConfigError, match="unknown key"):
+        parse_config(data)
+
+
+def test_receiver_outside_cell_center_interpolation_region_rejected():
+    data = _modified(
+        "01_homogeneous.toml",
+        "position_m = [650.0, 750.0]",
+        "position_m = [0.5, 750.0]",
+    )
+    with pytest.raises(ConfigError, match="interpolation region"):
+        parse_config(data)
+
+
+def test_receiver_with_solid_contributing_cell_rejected():
+    data = _modified(
+        "03_homogeneous_circle.toml",
+        "position_m = [650.0, 750.0]",
+        "position_m = [1250.0, 750.0]",
+    )
+    with pytest.raises(ConfigError, match="solid cell"):
+        parse_config(data)
+
+
+def test_zero_weight_solid_corners_do_not_reject_receiver():
+    data = _modified(
+        "03_homogeneous_circle.toml",
+        "position_m = [650.0, 750.0]",
+        "position_m = [1249.0, 751.0]",
+    )
+    cfg = parse_config(data)
+    assert cfg.receivers[0].x == 1249.0
+    assert cfg.receivers[0].y == 751.0
