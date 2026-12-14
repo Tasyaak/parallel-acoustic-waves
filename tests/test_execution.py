@@ -66,7 +66,7 @@ def test_benchmark_writes_raw_repeats_validates_and_preserves_threads(
     scenario_name,
 ):
     """Check real benchmark output, backend agreement, thread restoration and overwrite refusal."""
-    scenario = os.path.relpath(CONFIG_DIR / "04_layered_circle.toml", tmp_path)
+    scenario = Path(os.path.relpath(CONFIG_DIR / "04_layered_circle.toml", tmp_path)).as_posix()
     specification = tmp_path / "benchmark.toml"
     specification.write_text(
         f'schema_version = 1\nscenario = "{scenario}"\n'
