@@ -36,7 +36,7 @@ parallel-acoustic-waves/
 │   ├── 04_layered_circle.toml
 │   ├── benchmark.toml
 │   └── benchmark_smoke.toml
-├── src/acoustic_waves/             # model, reference operators, both solvers, energy
+├── src/acoustic_waves/             # configuration, model, operators, both solvers, energy
 ├── scripts/                        # final-state CLI, diagnostics, sponge experiment
 ├── benchmarks/                     # configured timing runner
 ├── examples/                       # frame iteration without rendering or file output
@@ -184,6 +184,13 @@ defaults to float32. `--threads` is accepted only for parallel execution, defaul
 to the current Numba setting and must lie in the initialized runtime range.
 `run_parallel` restores the caller's thread count even on failure.
 
+The existing scenario-01 sponge measurement is also implemented and can be rerun
+separately from the fast tests:
+
+```powershell
+wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/measure_sponge.py'
+```
+
 Small runnable benchmark check, followed by a representative comparison:
 
 ```powershell
@@ -255,13 +262,31 @@ contract. The iterator is not a completed run-directory writer or a renderer.
 The planned output writer and animation must follow [data_format.md](docs/data_format.md).
 No completed animation run or general receiver API is claimed by this CLI.
 
+## Current project status
+
+| Area | Status | Done / remaining | Waiting for |
+|---|---|---|---|
+| Grid, configuration, model geometry, masked operators and serial solver | Done | Core solver, rigid mask, sponge, initialization and buffer rotation | — |
+| Numerical unit checks | Done | Operators, energy identity, near-limit CFL, smooth-mode convergence, interface amplitude magnitudes, dtype/backend agreement and reduced-grid circle checks | — |
+| Scenario 01 sponge absorption | Done | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py` | — |
+| Strict unknown-key and receiver-cell config validation | TODO | Parser does not yet reject unknown keys or validate all interpolation cells | Config checks |
+| Full receiver-trace studies | TODO | Production travel-time comparison and scenario 03 grid refinement | Receiver traces |
+| Parallel solver and serial/parallel comparison | Done | Row-wise `prange`, matching arithmetic, thread control and correctness tests | — |
+| Simulation CLI and frame iterator | Done | Final-state reports and independent signed pressure frames for all four scenarios | — |
+| General result writer | TODO | Streamed snapshots, metadata and receiver histories are not integrated | Output API |
+| Benchmark runner | Done | Console comparisons, optional JSON records, smoke checks and one representative measured grid | — |
+| Full benchmark sweep and plots | TODO | Other grid sizes remain unmeasured; plotting is a separate task | Further measurements/analysis |
+| Scenario 04 Manim animation | TODO | No completed-run reader or scene yet | Result files |
+
+The numerical checks are unit-scale verification, not a substitute for the outstanding production receiver-trace studies. The measured sponge result is a numerical simulation result, not an experimental measurement.
+
 ## Team responsibilities and milestones
 
 | Participant | Primary responsibility                                                            |
 | ----------- | --------------------------------------------------------------------------------- |
-| Y           | Numerical model, serial solver, rigid/sponge boundaries, validation tests         |
+| Y           | Numerical model, serial solver, rigid/sponge boundaries, validation tests |
 | A           | Parallel stencil, correctness comparison, performance benchmarks and presentation |
-| O           | Scenario geometry, pulse and receiver setup, data I/O integration, Manim animation      |
+| O           | Scenario geometry, pulse and receiver setup, data I/O integration, Manim animation |
 
 
 ## Completion criteria
