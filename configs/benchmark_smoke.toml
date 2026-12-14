@@ -1,0 +1,14 @@
+# Checks the benchmark pipeline; too short for representative performance claims.
+schema_version = 1
+scenario = "04_layered_circle.toml"
+
+[sweep]
+h_m = [4.0]
+dt_policy = "scale_with_h"
+updates = 20
+compute_dtype = "float32"
+optional_h_m = []
+
+[timing]
+repeats = 5
+parallel_threads = [1, 2]
