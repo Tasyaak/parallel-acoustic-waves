@@ -41,11 +41,11 @@ def test_simulation_cli_reports_levels_and_validation(backend, capsys):
         ["--backend", "serial", "--threads", "1"],
         ["--steps", "-1"],
         ["--threads", "0"],
-        ["--output", "ignored"],
+        ["--output", "."],
     ],
 )
 def test_simulation_cli_rejects_invalid_requests(args):
-    """Reject unsupported output and invalid thread/backend or recurrence options."""
+    """Reject existing output directories and invalid solver options."""
     with pytest.raises(SystemExit) as error:
         simulate_main(["--config", str(CONFIG_DIR / "04_layered_circle.toml"), *args])
     assert error.value.code == 2

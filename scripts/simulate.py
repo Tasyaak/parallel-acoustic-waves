@@ -5,13 +5,14 @@ import numpy as np
 from numba import get_num_threads
 
 from acoustic_waves.config import load_config
+from acoustic_waves.export import export_result
 from acoustic_waves.model import build_model
 from acoustic_waves.solver import run_parallel, run_serial
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Run to a final pressure state without file output."
+        description="Run a simulation and optionally stream results to a new directory."
     )
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--backend", choices=("serial", "parallel"), default="parallel")
@@ -20,6 +21,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--steps", type=int, help="recurrences after p1; default: scenario intervals - 1"
     )
+    parser.add_argument("--output", type=Path, help="new directory for NPY and JSON results")
     args = parser.parse_args(argv)
     if args.backend == "serial" and args.threads is not None:
         parser.error("--threads is only supported by the parallel backend")
@@ -27,6 +29,10 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--steps must be nonnegative")
 
     try:
+        if args.output is not None:
+            export_result(args.config, args.output, args.backend, args.dtype, args.threads, args.steps)
+            print(f"Completed result directory: {args.output}")
+            return
         model = build_model(load_config(args.config))
         steps = model.n_steps - 1 if args.steps is None else args.steps
         if args.backend == "parallel":

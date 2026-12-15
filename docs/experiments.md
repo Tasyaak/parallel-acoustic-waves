@@ -20,7 +20,7 @@ Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. 
 - **Done:** three complete 4/2/1 m sweeps, offline scaling plots and a frame iterator for all four scenarios. Section 7 reports the Ryzen 7 5700U measurements. Section 9 records the historical Ryzen 5 5600H experiment.
 - **Done:** production scenario-01 travel-time cross-correlation and scenario-03 trace refinement at $h=4,2,1$ m; see sections 3 and 5.
 - **Done:** scenario-02 reflected/transmitted receiver peak timing and h=4/2/1 m refinement; see section 4.
-- **TODO:** general output integration and scenario-04 animation. The studies use a standalone trace sampler; a general receiver-history/output API is still not integrated.
+- **Done:** the CLI exports complete run directories and the offline scene renders all four scenarios. See section 6.
 
 The focused unit tests verify solver mechanisms; they do not claim that every planned full-scenario observation has been measured.
 
@@ -79,13 +79,34 @@ Expected observations: reflection from the illuminated side, waves bending aroun
 | `circle_upper_side` |         5.071% |         0.677% |
 | `behind_circle`     |        10.162% |         3.576% |
 
-The paired side receivers agree to floating-point precision, and adjacent-grid differences decrease at each listed receiver. This is evidence for these traces and interval only, not a global convergence order or an exact-solution comparison. The reduced-grid symmetry and solid-sentinel tests are also implemented; general receiver-history/output integration remains TODO.
+The paired side receivers agree to floating-point precision, and adjacent-grid differences decrease at each listed receiver. This is evidence for these traces and interval only, not a global convergence order or an exact-solution comparison. The reduced-grid symmetry and solid-sentinel tests are also implemented.
 
 ## 6. Scenario 04 - layered medium with one rigid circle
 
-Run the layered case with the same circle as in scenario 03. The pulse center is 150 m above the interface and 400 m from the nearest point of the circle. Show the early reflected and transmitted fronts, then scattering around the circle. Compare `behind_circle` with scenario 02 at the same receiver to isolate the obstacle's effect in the layered medium. Display signed pressure on a common fixed scale, with the circle mask, layer interface, initial pulse center and physical time.
+The production export uses the supplied 2 m grid, 0.4 ms step, 3000 intervals,
+float32 compute/storage and four Numba threads. Each of the four runs in
+`results/<scenario_id>/presentation/` includes 301 signed snapshots and all
+3001 samples for each of eight receivers. At `behind_circle` (1650, 750 m),
+the largest absolute pressure in the 0.42–0.64 s window occurs at 0.5684 s in
+scenario 02 (signed value −0.10085 Pa) and 0.5792 s in scenario 04 (−0.08189 Pa).
+These are peaks of the total field in the same window, which includes interference.
 
-If time permits, show short side-by-side clips of scenarios 01–04 using the same physical timeline and color scale. A useful final presentation also includes one validation figure per test mechanism and performance plots.
+The interface lies at 600 m, 150 m below the pulse center. In scenario 04, watch
+the returning upper-layer front and the faster transmitted front near 0.20 s.
+The nearest disk surface is 400 m from the pulse center. Around 0.3–0.5 s the
+field scatters from the illuminated side and wraps around the disk. Compare 02
+and 03 at the same physical time to distinguish interface and obstacle effects.
+Late fields attenuate in the outer sponge. The fixed ±0.10 Pa display limits
+make weak fronts visible. In scenario 04, 0.244% of fluid cell values across
+the 301 snapshots exceed the limits. Use the NPY data for quantitative peak amplitudes.
+
+The [reproduction commands](../README.md#export-and-render-the-pressure-movies)
+produce one H.264 MP4 per scenario in `media/videos/pressure/1080p30/`.
+All four production MP4s were decoded on Windows. Each contained 301 frames at
+1920 × 1080 with uniform 30 fps timestamps. Five decoded fields per scenario
+were sampled against the exported data, and the geometry, legends and physical
+clock were inspected visually. At 30 fps, physical times 0, 0.20, 0.40 and 1.20 s correspond to zero-based
+video frames 0, 50, 100 and 300. Playback spans 10.033 s, including the final frame.
 
 ## 7. Performance experiments
 
@@ -252,13 +273,13 @@ operational-CFL stability, circle symmetry/solid zeros and reduced scenario-01
 travel/sponge tests run independently with both kernels (up to four threads for
 parallel cases). The original planar interface test used absolute peak magnitudes;
 sign-sensitive coefficient and flat-wall checks are now covered by
-`tests/test_interface.py` and `tests/test_rigid_circle.py`. General receiver/output
-indexing remains unimplemented.
+`tests/test_interface.py` and `tests/test_rigid_circle.py`. At this checkpoint, general receiver/output
+indexing was still pending.
 
 The latest run after strict unknown-key and receiver-cell validation passed 135
 pytest cases using `python -m pytest`; Ruff also passed. The subsequent standalone
-production receiver studies are reported in sections 3–5; a general receiver
-history/output interface remains unintegrated.
+production receiver studies are reported in sections 3–5; the general receiver
+history/output interface followed in section 6.
 
 Actual commands used from PowerShell in the prepared environment:
 
@@ -326,7 +347,7 @@ per-step dispatch. Throughput counts all visited cells, including solids. The
 runner supports the configured h=4/2/1 m sweep and optional 0.5 m grid, but only
 h=4 m was measured here. Fixed recurrence counts across h are neither weak scaling
 nor equal physical duration. Streamed general output, the complete
-scenario-04 animation and full-grid sponge reruns remain later work. Production
+scenario-04 animation and full-grid sponge reruns were outside this timing experiment. Production
 scenario-01/02/03 receiver traces are reported in sections 3–5. The older 21.71 dB
 sponge result in section 3 was not rerun.
 
@@ -353,9 +374,7 @@ initial/final frames included even when the last step misses the requested strid
 All four configs work with the runnable `examples/iterate_frames.py`; that example
 checks frames without saving or rendering. Frame tests cover both backends and
 dtypes, exact requested time levels, full-duration defaults, independent buffers,
-zero solids and thread restoration while paused/closed or after errors. The full
-streamed file writer and Manim remain later work; the iterator does not claim to
-produce the completed output directory described in data_format.md.
+zero solids and thread restoration while paused/closed or after errors. Section 6 uses this interface in the full streamed exporter.
 
 At the engine-integration checkpoint, 123 pytest cases passed in 10.28 s and Ruff
 passed using the existing WSL environment without installing or synchronizing

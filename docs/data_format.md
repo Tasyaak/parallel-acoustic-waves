@@ -1,14 +1,8 @@
 # Configuration and output data contract
 
-Status (2026-12-14): physical configuration loading, static model preparation,
-both solver backends and console benchmarks are implemented. Optional benchmark
-records use JSON; CSV is no longer generated. The simulation CLI reports final
-states without file output. `iter_frames` yields independent signed pressure
-frames and times for preprocessing any scenario. The general result
-directory and Manim sections below are planned contracts. Unknown-key rejection
-and receiver interpolation-bound/solid-cell validation are implemented; receiver
-sampling/history output and Manim remain later work. No completed animation
-output is produced by `scripts/simulate.py`.
+Both simulation backends support the complete result directory below through
+`scripts/simulate.py --output NEW_DIRECTORY`. Without that flag the CLI reports
+final states. Manim reads completed exports. [Export and render commands](../README.md#export-and-render-the-pressure-movies)
 
 ## 1. Configuration schema (TOML)
 
@@ -59,7 +53,7 @@ For output-enabled runs, create a new directory under `results/<scenario_id>/<ru
 
 Receiver time is implicit: `np.arange(nt + 1, dtype=np.float64) * dt_s`. If no receivers are configured, the shape is `(nt + 1, 0)`. All NPY arrays use C-order. Pressure inside solids is zero solely as a storage convention; plots and norms must mask it out. Velocity values inside solids have no physical meaning. No pickled objects. Store full box including the sponge; crop or shade it only in visualization. Never store the whole simulation history in RAM.
 
-The planned metadata fields (required for completed output-enabled runs):
+The metadata fields (required for completed output-enabled runs):
 
 ```json
 {
@@ -92,11 +86,18 @@ The empty objects/array above are placeholders: `config` must contain the full r
 
 Use `numpy.lib.format.open_memmap` to allocate and write snapshots incrementally. `np.load(path, mmap_mode="r", allow_pickle=False)` lets the renderer load one frame at a time. For the supplied scenarios, `(301,750,1000)` float32 pressure takes 903,000,000 bytes (about 861 MiB), before smaller auxiliary files. Four runs therefore require about 3.4 GiB just for wavefields. Use fewer snapshots or trace-only verification at finer grids if storage is limited; trace-only mode is a separate verification path and does not claim to produce the complete animation contract. Benchmark runs write no snapshots, receiver traces or per-step diagnostics.
 
+`nt` is the actual final time index. With a CLI override `--steps k`, it is
+`k + 1`; the embedded scenario retains its original requested duration. The exporter
+samples the independent compute-precision field at every time level with precomputed
+bilinear weights. It writes float64 receiver values and casts the selected snapshots
+to `output.dtype`. A failed or interrupted export cannot publish a complete run.
+Use a fresh run directory for a retry.
+
 ## 3. Manim rendering contract
 
-Manim must consume completed result files; it must never call the time-stepping solver during rendering. Use the stored times for the animation clock. An animation can display each saved frame for one output video frame, or select/interpolate display indices according to a stated playback rate. At 30 fps, 301 saved frames correspond to about 10 seconds of video (the physical duration is 1.2 s). Use one image for the full raster, not one Manim object per cell.
+Manim must consume completed result files; it must never call the time-stepping solver during rendering. Use the stored times for the animation clock. The scene displays exactly one snapshot per output video frame in stored order. For a final off-stride step, the clock advances by the actual shorter interval. At 30 fps, 301 saved frames correspond to about 10 seconds of video (the physical duration is 1.2 s). Use one image for the full raster, not one Manim object per cell.
 
-- Convert signed pressure to an RGB/RGBA raster using a diverging colormap with a neutral zero. Choose a fixed symmetric scale for the entire clip; for cross-scenario comparisons use a common scale computed in a streaming pass over the runs. If percentile clipping is used, report the threshold and label the color bar.
+- Convert signed pressure to an RGB/RGBA raster using a diverging colormap with a neutral zero. All four clips use the same explicit display limits of ±0.10 Pa (10% of the supplied pulse amplitude). Values beyond the limits saturate at the end colors, as indicated by the inequalities on the bar. The NPY values retain their original amplitudes.
 - Array row 0 is the bottom physical row, whereas the first raster row is the top. Flip the raster vertically exactly once (e.g. `np.flipud`), and place overlays with the same physical coordinate transform.
 - Draw obstacles from the actual discrete mask (dark neutral fill) and optionally overlay the analytic circle outline as a separate line. Never interpolate wavefield colors through the solid mask. Use the mask, not the pressure value, to distinguish a solid from zero-pressure fluid.
 - Overlay the material interface, initial pulse center, receiver markers if useful, elapsed physical time, and a subtle indication of the sponge. Use the physical aspect ratio `lx_m / ly_m`; do not stretch the domain.

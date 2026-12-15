@@ -83,7 +83,7 @@ This is a mathematical energy diagnostic (not the physical acoustic energy in jo
 
 ## Implementation status
 
-The baseline model builder implements the pulse, homogeneous/layered speed map, stair-step disk mask and quadratic sponge. It does not model pressure inside the obstacle or claim a physical measurement; general receiver-history/output integration and the combined scenario-04 visualization remain pending.
+The baseline model builder implements the pulse, homogeneous/layered speed map, stair-step disk mask and quadratic sponge. Pressure is defined only in fluid cells. The scenario-04 movie uses the discrete mask from this model. [Simulation and rendering](experiments.md#6-scenario-04---layered-medium-with-one-rigid-circle)
 
 ## References
 

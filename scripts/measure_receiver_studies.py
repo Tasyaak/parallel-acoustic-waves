@@ -10,9 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-from acoustic_waves.config import ReceiverConfig, load_config
+from acoustic_waves.config import load_config
 from acoustic_waves.grid import Grid
 from acoustic_waves.model import Model, build_model
+from acoustic_waves.receivers import receiver_weights, sample_receiver
 from acoustic_waves.solver import iter_frames
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,44 +27,6 @@ REFINEMENT_SPACINGS = (4.0, 2.0, 1.0)
 REFINEMENT_RECEIVERS = ("left_far", "circle_lower_side", "circle_upper_side", "behind_circle")
 
 
-def _receiver_weights(model: Model, receiver: ReceiverConfig) -> tuple[tuple[int, int, float], ...]:
-    grid = model.grid
-    xi = receiver.x / grid.h - 0.5
-    yi = receiver.y / grid.h - 0.5
-    tolerance = 1e-12 * max(grid.nx, grid.ny)
-    if not (
-        -tolerance <= xi <= grid.nx - 1 + tolerance
-        and -tolerance <= yi <= grid.ny - 1 + tolerance
-    ):
-        raise ValueError(f"receiver {receiver.id!r} is outside cell-center interpolation bounds")
-
-    xi = min(max(xi, 0.0), grid.nx - 1.0)
-    yi = min(max(yi, 0.0), grid.ny - 1.0)
-    i_nearest, j_nearest = round(xi), round(yi)
-    if abs(xi - i_nearest) <= tolerance:
-        xi = float(i_nearest)
-    if abs(yi - j_nearest) <= tolerance:
-        yi = float(j_nearest)
-
-    i0 = min(int(math.floor(xi)), grid.nx - 2)
-    j0 = min(int(math.floor(yi)), grid.ny - 2)
-    fx, fy = xi - i0, yi - j0
-    corners = (
-        (j0, i0, (1.0 - fx) * (1.0 - fy)),
-        (j0, i0 + 1, fx * (1.0 - fy)),
-        (j0 + 1, i0, (1.0 - fx) * fy),
-        (j0 + 1, i0 + 1, fx * fy),
-    )
-    weights = tuple((j, i, weight) for j, i, weight in corners if weight > 0.0)
-    if any(not model.fluid_mask[j, i] for j, i, _ in weights):
-        raise ValueError(f"receiver {receiver.id!r} has a solid contributing cell")
-    return weights
-
-
-def _sample(field: np.ndarray, weights: tuple[tuple[int, int, float], ...]) -> float:
-    return float(sum(field[j, i] * weight for j, i, weight in weights))
-
-
 def _sample_traces(
     model: Model,
     receiver_ids: tuple[str, ...],
@@ -72,7 +35,7 @@ def _sample_traces(
     snapshot_stride: int,
 ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     receivers = {receiver.id: receiver for receiver in model.config.receivers}
-    weights = {receiver_id: _receiver_weights(model, receivers[receiver_id]) for receiver_id in receiver_ids}
+    weights = {receiver_id: receiver_weights(model, receivers[receiver_id]) for receiver_id in receiver_ids}
     times = []
     samples = {receiver_id: [] for receiver_id in receiver_ids}
     for step, time_s, pressure in iter_frames(
@@ -84,7 +47,7 @@ def _sample_traces(
     ):
         times.append(time_s)
         for receiver_id in receiver_ids:
-            samples[receiver_id].append(_sample(pressure, weights[receiver_id]))
+            samples[receiver_id].append(sample_receiver(pressure, weights[receiver_id]))
 
     trace_times = np.asarray(times, dtype=np.float64)
     trace_values = {key: np.asarray(value, dtype=np.float64) for key, value in samples.items()}
