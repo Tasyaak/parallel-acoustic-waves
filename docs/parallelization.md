@@ -18,10 +18,10 @@ Use row-wise partitioning of C-contiguous arrays: parallelize `j` (rows), keep `
 
 ## 3. Required backends
 
-| Backend | Implementation | Purpose |
-|---|---|---|
-| `serial` | `@njit`, outer `range` | Compiled reference and timing baseline |
-| `parallel` | `@njit(parallel=True)`, outer `prange` | Shared-memory CPU execution |
+| Backend    | Implementation                         | Purpose                                |
+| ---------- | -------------------------------------- | -------------------------------------- |
+| `serial`   | `@njit`, outer `range`                 | Compiled reference and timing baseline |
+| `parallel` | `@njit(parallel=True)`, outer `prange` | Shared-memory CPU execution            |
 
 Use the same masked face stencil, coefficient precomputation, precision, pulse initialization and buffer rotation for both. A single shared scalar stencil helper may be inlined, or matching kernels may be used with tests against drift. Keep `fastmath=False` for both initially. Do not compare pure Python against parallel JIT as evidence of parallel speedup.
 

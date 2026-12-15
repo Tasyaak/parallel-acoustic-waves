@@ -14,28 +14,28 @@ output is produced by `scripts/simulate.py`.
 
 The target contract is for each of the four `configs/0*.toml` files to be a complete, standalone scenario. Use Python's standard-library `tomllib` to load it in binary mode. Reject unknown fields, missing required fields and invalid values rather than silently guessing. The physical scenario schema is version `2`. Coordinates and physical quantities use SI units.
 
-| Section/key | Type | Meaning |
-|---|---|---|
-| `schema_version` | int | Must be 2 |
-| `scenario_id` | str | Stable scenario identifier |
-| `grid.lx_m`, `grid.ly_m`, `grid.h_m` | positive number | Box dimensions and square cell spacing |
-| `time.dt_s`, `time.duration_s` | positive number | Step and requested final time |
-| `medium.density_kg_m3` | positive number | Constant density (for interpretation; cancels from PDE) |
-| `medium.kind` | str | `homogeneous` or `layered` |
-| `medium.c_m_s` | positive number | Required only for homogeneous medium |
-| `medium.interface_y_m`, `medium.c_lower_m_s`, `medium.c_upper_m_s` | numbers | Required only for layered medium |
-| `initial_pulse.x_m`, `initial_pulse.y_m` | numbers | Center of the initial pressure profile |
-| `initial_pulse.radius_m` | positive number | Outer support radius of the compact cosine-to-the-fourth profile |
-| `initial_pulse.amplitude_pa` | positive number | Peak continuous pressure in Pa at the center |
-| `boundary.sponge_width_m`, `boundary.sigma_max_s_inv` | numbers | Sponge thickness and side-edge damping (nonnegative damping, positive thickness) |
-| `obstacles` | array of tables | Empty or one rigid disk |
-| `obstacles[].id` | str | Obstacle identifier |
-| `obstacles[].center_m` | pair of numbers | Disk center |
-| `obstacles[].radius_m` | positive number | Disk radius |
-| `receivers` | array of tables | Fixed receiver positions |
-| `receivers[].id`, `receivers[].position_m` | str, pair | Unique name and position |
-| `output.snapshot_stride` | positive int | Save every this many time steps and always final state |
-| `output.dtype` | str | Snapshot storage type, `float32` or `float64` |
+| Section/key                                                        | Type            | Meaning                                                                          |
+| ------------------------------------------------------------------ | --------------- | -------------------------------------------------------------------------------- |
+| `schema_version`                                                   | int             | Must be 2                                                                        |
+| `scenario_id`                                                      | str             | Stable scenario identifier                                                       |
+| `grid.lx_m`, `grid.ly_m`, `grid.h_m`                               | positive number | Box dimensions and square cell spacing                                           |
+| `time.dt_s`, `time.duration_s`                                     | positive number | Step and requested final time                                                    |
+| `medium.density_kg_m3`                                             | positive number | Constant density (for interpretation; cancels from PDE)                          |
+| `medium.kind`                                                      | str             | `homogeneous` or `layered`                                                       |
+| `medium.c_m_s`                                                     | positive number | Required only for homogeneous medium                                             |
+| `medium.interface_y_m`, `medium.c_lower_m_s`, `medium.c_upper_m_s` | numbers         | Required only for layered medium                                                 |
+| `initial_pulse.x_m`, `initial_pulse.y_m`                           | numbers         | Center of the initial pressure profile                                           |
+| `initial_pulse.radius_m`                                           | positive number | Outer support radius of the compact cosine-to-the-fourth profile                 |
+| `initial_pulse.amplitude_pa`                                       | positive number | Peak continuous pressure in Pa at the center                                     |
+| `boundary.sponge_width_m`, `boundary.sigma_max_s_inv`              | numbers         | Sponge thickness and side-edge damping (nonnegative damping, positive thickness) |
+| `obstacles`                                                        | array of tables | Empty or one rigid disk                                                          |
+| `obstacles[].id`                                                   | str             | Obstacle identifier                                                              |
+| `obstacles[].center_m`                                             | pair of numbers | Disk center                                                                      |
+| `obstacles[].radius_m`                                             | positive number | Disk radius                                                                      |
+| `receivers`                                                        | array of tables | Fixed receiver positions                                                         |
+| `receivers[].id`, `receivers[].position_m`                         | str, pair       | Unique name and position                                                         |
+| `output.snapshot_stride`                                           | positive int    | Save every this many time steps and always final state                           |
+| `output.dtype`                                                     | str             | Snapshot storage type, `float32` or `float64`                                    |
 
 Empty obstacles use `obstacles = []` at top level (before tables). Nonempty obstacles use `[[obstacles]]`. All other fields are mandatory for their applicable case. The two medium variants are mutually exclusive. Solver backend, compute dtype and thread count are execution arguments, not physical scenario parameters. Default compute dtype is float32; use float64 explicitly for verification/reference runs. Snapshot storage precision is independent of compute precision.
 
@@ -47,15 +47,15 @@ Validate finite inputs, positive dimensions, integral grid and time-step counts,
 
 For output-enabled runs, create a new directory under `results/<scenario_id>/<run_id>/` (or an explicitly provided output path). Do not silently overwrite an existing run. Store:
 
-| File | Shape / type | Contents |
-|---|---|---|
-| `metadata.json` | JSON object | Full resolved run metadata and input configuration |
-| `wavefield.npy` | `(nf, ny, nx)`; output dtype | Pressure in Pa at stored time levels |
-| `frame_steps.npy` | `(nf,)`; int64 | Strictly increasing stored step indices, including 0 and final |
-| `times.npy` | `(nf,)`; float64 | `frame_steps * dt_s`, seconds |
-| `velocity.npy` | `(ny, nx)`; float32 | Sound speed in m/s; zero sentinel inside solids |
-| `fluid_mask.npy` | `(ny, nx)`; bool | True for fluid, false for solid |
-| `receivers.npy` | `(nt + 1, nr)`; float64 | Pressure traces, one column per configured receiver |
+| File              | Shape / type                 | Contents                                                       |
+| ----------------- | ---------------------------- | -------------------------------------------------------------- |
+| `metadata.json`   | JSON object                  | Full resolved run metadata and input configuration             |
+| `wavefield.npy`   | `(nf, ny, nx)`; output dtype | Pressure in Pa at stored time levels                           |
+| `frame_steps.npy` | `(nf,)`; int64               | Strictly increasing stored step indices, including 0 and final |
+| `times.npy`       | `(nf,)`; float64             | `frame_steps * dt_s`, seconds                                  |
+| `velocity.npy`    | `(ny, nx)`; float32          | Sound speed in m/s; zero sentinel inside solids                |
+| `fluid_mask.npy`  | `(ny, nx)`; bool             | True for fluid, false for solid                                |
+| `receivers.npy`   | `(nt + 1, nr)`; float64      | Pressure traces, one column per configured receiver            |
 
 Receiver time is implicit: `np.arange(nt + 1, dtype=np.float64) * dt_s`. If no receivers are configured, the shape is `(nt + 1, 0)`. All NPY arrays use C-order. Pressure inside solids is zero solely as a storage convention; plots and norms must mask it out. Velocity values inside solids have no physical meaning. No pickled objects. Store full box including the sponge; crop or shade it only in visualization. Never store the whole simulation history in RAM.
 

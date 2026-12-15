@@ -8,12 +8,12 @@ The primary numerical task is to parallelize the spatial stencil within a single
 
 ## Scope
 
-| ID | Medium | Rigid obstacle | Purpose |
-|---|---|---|---|
-| 01 | Homogeneous | None | Verify propagation speed and absorption |
-| 02 | Two layers | None | Isolate reflection and transmission at the interface |
-| 03 | Homogeneous | One circle | Isolate scattering and diffraction around the circle |
-| 04 | Two layers | Same circle, entirely in the upper layer | Visualize both effects and benchmark the solver |
+| ID  | Medium      | Rigid obstacle                           | Purpose                                              |
+| --- | ----------- | ---------------------------------------- | ---------------------------------------------------- |
+| 01  | Homogeneous | None                                     | Verify propagation speed and absorption              |
+| 02  | Two layers  | None                                     | Isolate reflection and transmission at the interface |
+| 03  | Homogeneous | One circle                               | Isolate scattering and diffraction around the circle |
+| 04  | Two layers  | Same circle, entirely in the upper layer | Visualize both effects and benchmark the solver      |
 
 All four scenarios start with a compact pressure pulse of peak 1 Pa and radius 80 m centered at (850, 750) m, with zero initial pressure rate. Scenarios 03 and 04 add a rigid disk of radius 100 m centered at (1350, 750) m. Its lowest point lies 50 m above the interface of scenario 04. The fluid interior is lossless. Pressure evolves freely after initialization.
 
@@ -264,29 +264,29 @@ No completed animation run or general receiver API is claimed by this CLI.
 
 ## Current project status
 
-| Area | Status | Done / remaining | Waiting for |
-|---|---|---|---|
-| Grid, configuration, model geometry, masked operators and serial solver | Done | Core solver, rigid mask, sponge, initialization and buffer rotation | — |
-| Numerical unit checks | Done | Operators, energy identity, near-limit CFL, smooth-mode convergence, signed interface coefficients, +1 rigid-wall reflection, dtype/backend agreement and reduced-grid circle checks | — |
-| Scenario 01 sponge absorption | Done | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py` | — |
-| Strict unknown-key and receiver-cell config validation | Done | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells | — |
-| Scenario 01/03 receiver-trace studies | Done | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py` | — |
-| Scenario 02 interface-arrival validation | Done | Reflected/transmitted peak timing and h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py` | — |
-| Parallel solver and serial/parallel comparison | Done | Row-wise `prange`, matching arithmetic, thread control and correctness tests | — |
-| Simulation CLI and frame iterator | Done | Final-state reports and independent signed pressure frames for all four scenarios | — |
-| General result writer | TODO | Streamed snapshots, metadata and receiver histories are not integrated | Output API |
-| Benchmark runner | Done | Console comparisons, optional JSON records, smoke checks and one representative measured grid | — |
-| Full benchmark sweep and plots | TODO | Other grid sizes remain unmeasured; plotting is a separate task | Benchmark results |
-| Scenario 04 Manim animation | TODO | No completed-run reader or scene yet | Result files |
+| Area                                                                    | Status | Done / remaining                                                                                                                                                                     | Waiting for       |
+| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Grid, configuration, model geometry, masked operators and serial solver | Done   | Core solver, rigid mask, sponge, initialization and buffer rotation                                                                                                                  | —                 |
+| Numerical unit checks                                                   | Done   | Operators, energy identity, near-limit CFL, smooth-mode convergence, signed interface coefficients, +1 rigid-wall reflection, dtype/backend agreement and reduced-grid circle checks | —                 |
+| Scenario 01 sponge absorption                                           | Done   | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py`                                                                                     | —                 |
+| Strict unknown-key and receiver-cell config validation                  | Done   | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells                                                                                                   | —                 |
+| Scenario 01/03 receiver-trace studies                                   | Done   | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                        | —                 |
+| Scenario 02 interface-arrival validation                                | Done   | Reflected/transmitted peak timing and h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                  | —                 |
+| Parallel solver and serial/parallel comparison                          | Done   | Row-wise `prange`, matching arithmetic, thread control and correctness tests                                                                                                         | —                 |
+| Simulation CLI and frame iterator                                       | Done   | Final-state reports and independent signed pressure frames for all four scenarios                                                                                                    | —                 |
+| General result writer                                                   | TODO   | Streamed snapshots, metadata and receiver histories are not integrated                                                                                                               | Output API        |
+| Benchmark runner                                                        | Done   | Console comparisons, optional JSON records, smoke checks and one representative measured grid                                                                                        | —                 |
+| Full benchmark sweep and plots                                          | TODO   | Other grid sizes remain unmeasured; plotting is a separate task                                                                                                                      | Benchmark results |
+| Scenario 04 Manim animation                                             | TODO   | No completed-run reader or scene yet                                                                                                                                                 | Result files      |
 
 The numerical checks are unit-scale verification, not a substitute for production observations. The measured sponge and receiver-trace results are numerical simulation results, not experimental measurements. General receiver/output integration remains TODO.
 
 ## Team responsibilities and milestones
 
-| Participant | Primary responsibility                                                            |
-| ----------- | --------------------------------------------------------------------------------- |
-| Y           | Numerical model, serial solver, rigid/sponge boundaries, validation tests |
-| A           | Parallel stencil, correctness comparison, performance benchmarks and presentation |
+| Participant | Primary responsibility                                                             |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Y           | Numerical model, serial solver, rigid/sponge boundaries, validation tests          |
+| A           | Parallel stencil, correctness comparison, performance benchmarks and presentation  |
 | O           | Scenario geometry, pulse and receiver setup, data I/O integration, Manim animation |
 
 

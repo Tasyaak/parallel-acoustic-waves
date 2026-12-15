@@ -6,12 +6,12 @@ All four scenarios start from the same compact initial pressure profile with zer
 
 Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. Layered cases have the same speed above y = 600 m and 2500 m/s below it. The Courant numbers are 0.3 and 0.5, respectively. Scenarios 03 and 04 use the same rigid circle centered at (1350, 750) m, radius 100 m. Its lowest point is at y = 650 m. Comparing cases in pairs isolates the effect of each change.
 
-| Scenario | Configuration | Purpose |
-|---|---|---|
-| 01 | `01_homogeneous.toml` | Verify propagation speed, symmetry, dispersion and sponge |
-| 02 | `02_layered.toml` | Verify transmission/reflection at the material interface |
-| 03 | `03_homogeneous_circle.toml` | Verify rigid boundary implementation and scattering |
-| 04 | `04_layered_circle.toml` | Final scientific visualization and strong-scaling benchmark |
+| Scenario | Configuration                | Purpose                                                     |
+| -------- | ---------------------------- | ----------------------------------------------------------- |
+| 01       | `01_homogeneous.toml`        | Verify propagation speed, symmetry, dispersion and sponge   |
+| 02       | `02_layered.toml`            | Verify transmission/reflection at the material interface    |
+| 03       | `03_homogeneous_circle.toml` | Verify rigid boundary implementation and scattering         |
+| 04       | `04_layered_circle.toml`     | Final scientific visualization and strong-scaling benchmark |
 
 ## Current verification status
 
@@ -52,10 +52,10 @@ Use scenario 01 as a reference at upper-layer receivers. At `above_pulse` (850,8
 **Measured arrivals:** run `uv run --locked python scripts/measure_receiver_studies.py --threads 4`. The script streams float64 frames for scenarios 01 and 02 at h=4, 2 and 1 m, dt=0.0008, 0.0004 and 0.0002 s, and samples their traces at common 0.0008 s intervals through 0.4 s. It picks the largest absolute sample in the reflection window 0.21253–0.32080 s, transmission window 0.10587–0.21413 s, and homogeneous-reference window 0.14587–0.25413 s. At `above_pulse`, the peak of `scenario02 - scenario01` is 0.0211–0.0213 Pa at 0.2568 s for every spacing, 9.87 ms earlier than the 0.26667 s center-path reference. At `below_interface`, the scenario-02 transmitted peak is 0.1157–0.1166 Pa; compare its timing with the scenario-01 homogeneous peak:
 
 | h (m) | Reflected difference peak (s) | Offset from 0.26667 s (ms) | Transmitted peak (s) | Offset from 0.160 s (ms) | Homogeneous below peak (s) |
-|---:|---:|---:|---:|---:|---:|
-| 4 | 0.2568 | -9.87 | 0.1512 | -8.8 | 0.1912 |
-| 2 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
-| 1 | 0.2568 | -9.87 | 0.1504 | -9.6 | 0.1904 |
+| ----: | ----------------------------: | -------------------------: | -------------------: | -----------------------: | -------------------------: |
+|     4 |                        0.2568 |                      -9.87 |               0.1512 |                     -8.8 |                     0.1912 |
+|     2 |                        0.2568 |                      -9.87 |               0.1504 |                     -9.6 |                     0.1904 |
+|     1 |                        0.2568 |                      -9.87 |               0.1504 |                     -9.6 |                     0.1904 |
 
 The transmitted-to-homogeneous peak shift is -40.0 ms at each spacing, matching the difference between the two center-path references on these sampled traces. These are peak picks, not continuum onset picks; the support-edge arrival estimates above are earlier. Peak times are quantized at the common 0.8 ms sample interval, so identical h=2 and h=1 picks do not establish sub-millisecond convergence. The separate planar-wave unit test verifies the signed normal-incidence coefficients +0.25 and +1.25 within 5%; do not infer those coefficients from raw 2D receiver peaks.
 
@@ -72,12 +72,12 @@ Expected observations: reflection from the illuminated side, waves bending aroun
 
 **Measured refinement:** `scripts/measure_receiver_studies.py` streamed float64 frames from the parallel backend (4 threads) into bilinear samples; it did not retain wavefield histories. At all four common receiver coordinates it compared 1001 samples from 0 to 0.8 s at 0.0008 s intervals. Relative L2 errors are normalized by the finer trace in each pair:
 
-| Receiver | h=4 m vs h=2 m | h=2 m vs h=1 m |
-|---|---:|---:|
-| `left_far` | 3.353% | 0.808% |
-| `circle_lower_side` | 5.071% | 0.677% |
-| `circle_upper_side` | 5.071% | 0.677% |
-| `behind_circle` | 10.162% | 3.576% |
+| Receiver            | h=4 m vs h=2 m | h=2 m vs h=1 m |
+| ------------------- | -------------: | -------------: |
+| `left_far`          |         3.353% |         0.808% |
+| `circle_lower_side` |         5.071% |         0.677% |
+| `circle_upper_side` |         5.071% |         0.677% |
+| `behind_circle`     |        10.162% |         3.576% |
 
 The paired side receivers agree to floating-point precision, and adjacent-grid differences decrease at each listed receiver. This is evidence for these traces and interval only, not a global convergence order or an exact-solution comparison. The reduced-grid symmetry and solid-sentinel tests are also implemented; general receiver-history/output integration remains TODO.
 
@@ -166,13 +166,13 @@ and the original count was restored. Eight threads are a logical-thread extensio
 beyond the six physical cores. Affinity was not pinned and this was an ordinary
 desktop/WSL session, so timing variation and host scheduling remain relevant.
 
-| Backend | Threads | Median s | Min–max s | Speedup vs serial | Efficiency | Million visited cells/s |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Serial | 1 | 0.517701 | 0.508600–0.594703 | 1.000 | 1.000 | 181.09 |
-| Parallel | 1 | 0.533696 | 0.520327–0.536975 | 0.970 | 0.970 | 175.66 |
-| Parallel | 2 | 0.299293 | 0.284195–0.381371 | 1.730 | 0.865 | 313.24 |
-| Parallel | 4 | 0.235261 | 0.201572–0.255309 | 2.201 | 0.550 | 398.49 |
-| Parallel | 8 | 0.199717 | 0.156304–0.341762 | 2.592 | 0.324 | 469.41 |
+| Backend  | Threads | Median s |         Min–max s | Speedup vs serial | Efficiency | Million visited cells/s |
+| -------- | ------: | -------: | ----------------: | ----------------: | ---------: | ----------------------: |
+| Serial   |       1 | 0.517701 | 0.508600–0.594703 |             1.000 |      1.000 |                  181.09 |
+| Parallel |       1 | 0.533696 | 0.520327–0.536975 |             0.970 |      0.970 |                  175.66 |
+| Parallel |       2 | 0.299293 | 0.284195–0.381371 |             1.730 |      0.865 |                  313.24 |
+| Parallel |       4 | 0.235261 | 0.201572–0.255309 |             2.201 |      0.550 |                  398.49 |
+| Parallel |       8 | 0.199717 | 0.156304–0.341762 |             2.592 |      0.324 |                  469.41 |
 
 The parallel one-thread median is about 3% slower than serial. Scaling is
 sublinear and the eight-thread spread is large. Per-step parallel dispatch and
