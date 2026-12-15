@@ -17,10 +17,10 @@ Density is 1000 kg/m³ throughout the fluid. The homogeneous speed is 1500 m/s. 
 
 - **Done:** strict unknown-key and receiver-cell validation; operator and serial/parallel reference tests; float32/float64 and thread-count comparisons; smooth homogeneous eigenmode convergence; discrete energy identity; near-limit CFL stability; reduced-grid circle symmetry/solid sentinels; signed planar-interface coefficients and positive unit-amplitude rigid-wall reflection.
 - **Done:** scenario-01 first left-wall return attenuation is measured with the production grid and `left_far` receiver by `scripts/measure_sponge.py`.
-- **Done:** runnable serial/parallel comparisons, one representative h=4 m timing measurement and a frame iterator for all four scenarios; see sections 9–10 for evidence and limits.
+- **Done:** three complete 4/2/1 m sweeps, offline scaling plots and a frame iterator for all four scenarios. Section 7 reports the Ryzen 7 5700U measurements. Section 9 records the historical Ryzen 5 5600H experiment.
 - **Done:** production scenario-01 travel-time cross-correlation and scenario-03 trace refinement at $h=4,2,1$ m; see sections 3 and 5.
 - **Done:** scenario-02 reflected/transmitted receiver peak timing and h=4/2/1 m refinement; see section 4.
-- **TODO:** general output integration, the full timing sweep, and scenario-04 animation. The studies use a standalone trace sampler; a general receiver-history/output API is still not integrated.
+- **TODO:** general output integration and scenario-04 animation. The studies use a standalone trace sampler; a general receiver-history/output API is still not integrated.
 
 The focused unit tests verify solver mechanisms; they do not claim that every planned full-scenario observation has been measured.
 
@@ -89,13 +89,145 @@ If time permits, show short side-by-side clips of scenarios 01–04 using the sa
 
 ## 7. Performance experiments
 
-Use `configs/benchmark.toml` as described in [parallelization.md](parallelization.md). For each grid spacing run the serial backend once per repeat and the parallel backend for all permitted thread counts. Use a fixed number of recurrence updates per timing sample and output disabled. Compare at identical grid/step/dtype within each strong-scaling curve. The common geometry is scenario 04; only grid spacing and proportional dt are overridden, and timing duration follows the benchmark update count. Do not use the configured visualization duration for these runs. The first Taylor step is excluded; recurrence step count is the configured count. Compare backend outputs outside the timer for a representative grid and thread sweep.
+The representative workload uses scenario 04, float32 arrays, 500 recurrence updates
+after Taylor initialization and 1/2/4/8 parallel threads. Within a grid
+all repeats start from identical buffers. Each repeat rotates the order of the
+backend/thread settings. Both final pressure levels are compared with compiled serial
+outside the timer. Each grid defines one strong-scaling comparison. Spacings
+4/2/1 m give 500 × 375, 1000 × 750 and 2000 × 1500 cells with time steps of
+0.8/0.4/0.2 ms. The same update count therefore covers different physical durations.
 
-Plot median elapsed time, speedup, efficiency and visited-cell throughput against thread count, with one curve per grid size. Discuss memory bandwidth, synchronization, per-step overhead and the working-set size. The largest grid is optional and may be omitted on constrained hardware; report any omissions. Do not promise linear speedup. Report negative results if present.
+To reproduce the primary session in a fresh directory, run from the repository
+root in Ubuntu-24.04 on WSL2. The default in `benchmark.toml` is five repeats,
+as used in both controls. The primary session overrides only the repeat count.
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/parallel-acoustic-waves"
+uv run --locked --extra visualization python benchmarks/benchmark.py --config configs/benchmark.toml --repeats 10 --output results/benchmarks/repro-repeat10
+uv run --locked --extra visualization python benchmarks/plot_benchmark.py results/benchmarks/repro-repeat10
+```
+
+To redraw existing figures, pass `results/benchmarks/scaling-repeat10` to the
+plotting command. The sibling directories `scaling`, `scaling-memory-check` and
+`smoke` have the same layout. The plotter reads `environment.json` and the raw
+repeats are in `timings.json`. Each run has four figure pairs in `<run>/figures/`.
+
+| Basename (PNG and PDF) | Quantity                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `runtime`              | Median wall time for the recurrence loop, with minimum and maximum repeat times              |
+| `speedup`              | Serial median divided by parallel median on the same grid, with the ideal reference $S(P)=P$ |
+| `efficiency`           | $100 S(P)/P$ percent                                                                         |
+| `throughput`           | $n_x n_y$ × updates / median seconds / $10^6$, including visits to solid cells               |
+
+Each color identifies a grid. The isolated diamond is compiled serial, and the
+first circle at one thread measures the cost of using the parallel kernel with
+one worker. Normalized serial baselines coincide at 1× speedup and 100% efficiency.
+When the runtime range exceeds one decade the time axis uses a labeled log scale.
+
+### Ryzen 7 5700U measurements (15 December 2026)
+
+All four reports recorded the same Ryzen 7 5700U, eight visible core IDs,
+16 logical CPUs in the affinity mask, 3,747,487,744 bytes (3.49 GiB) of guest RAM,
+Linux 6.18.58.1-microsoft-standard-WSL2, glibc 2.39, Python 3.12.16, NumPy 2.2.6,
+Numba 0.64.0 and the OpenMP threading layer. The host had eight physical cores
+and approximately 7.33 GiB of visible RAM. The runs used Ubuntu 24.04 with
+the same WSL resource settings. All requested thread counts ran, and the runner
+restored the original Numba count of 16. Worker placement was not recorded.
+The optional 0.5 m grid and a 16-thread SMT experiment were outside this sweep.
+
+The primary run, `scaling-repeat10`, has ten observations per setting, twice as
+many as either control. The 150 primary timings and 75 from each control
+give 300 representative measurements. The smoke run adds 15 separate workflow
+checks (4 m, 20 updates, five repeats of serial and parallel at 1/2 threads).
+All four runs completed. Every expected configuration and repeat had one timing
+and one validation record. The maximum absolute difference across both final
+pressure levels was zero in every record. Medians, extremes, speedups, efficiencies
+and throughputs were independently recomputed from the raw records within each
+session. All agreed with the saved summaries.
+
+**Primary run.** Speedup uses the compiled serial median on the same grid.
+The range gives the fastest and slowest of the ten repeats.
+
+| Spacing (m) | Backend  | Threads | Median (s) |   Min to max (s) | Speedup | Efficiency (%) | Million visited cells/s |
+| ----------: | -------- | ------: | ---------: | ---------------: | ------: | -------------: | ----------------------: |
+|           4 | serial   |       1 |     0.2909 | 0.2791 to 0.3470 |   1.000 |          100.0 |                   322.3 |
+|           4 | parallel |       1 |     0.3046 | 0.2865 to 0.4592 |   0.955 |           95.5 |                   307.8 |
+|           4 | parallel |       2 |     0.1863 | 0.1657 to 0.2586 |   1.561 |           78.1 |                   503.1 |
+|           4 | parallel |       4 |     0.1072 | 0.1016 to 0.2593 |   2.713 |           67.8 |                   874.3 |
+|           4 | parallel |       8 |     0.1074 | 0.0764 to 0.1625 |   2.709 |           33.9 |                   873.0 |
+|           2 | serial   |       1 |     1.1661 | 1.1173 to 1.2407 |   1.000 |          100.0 |                   321.6 |
+|           2 | parallel |       1 |     1.1494 | 1.1239 to 1.2722 |   1.015 |          101.5 |                   326.3 |
+|           2 | parallel |       2 |     0.8825 | 0.7440 to 0.9657 |   1.321 |           66.1 |                   425.0 |
+|           2 | parallel |       4 |     0.7786 | 0.6875 to 0.9722 |   1.498 |           37.4 |                   481.6 |
+|           2 | parallel |       8 |     0.8764 | 0.8159 to 1.1188 |   1.331 |           16.6 |                   427.9 |
+|           1 | serial   |       1 |     4.8527 | 4.5606 to 5.2998 |   1.000 |          100.0 |                   309.1 |
+|           1 | parallel |       1 |     4.9094 | 4.5615 to 5.6224 |   0.988 |           98.8 |                   305.5 |
+|           1 | parallel |       2 |     3.2576 | 2.9533 to 4.5337 |   1.490 |           74.5 |                   460.5 |
+|           1 | parallel |       4 |     3.5015 | 3.0144 to 4.2439 |   1.386 |           34.6 |                   428.4 |
+|           1 | parallel |       8 |     3.9505 | 3.4519 to 4.3644 |   1.228 |           15.4 |                   379.7 |
+
+**Five-repeat controls.** Each row gives the serial median and the four parallel
+speedups relative to that median. Keeping the sessions separate exposes changes
+in the serial baseline as well as in parallel performance.
+
+| Run                    | Spacing (m) | Serial median (s) | 1 thread | 2 threads | 4 threads | 8 threads |
+| ---------------------- | ----------: | ----------------: | -------: | --------: | --------: | --------: |
+| `scaling`              |           4 |            0.2950 |    1.014 |     1.761 |     2.351 |     2.720 |
+| `scaling`              |           2 |            1.2650 |    0.904 |     1.352 |     1.356 |     1.339 |
+| `scaling`              |           1 |            4.4522 |    0.986 |     1.313 |     1.401 |     1.246 |
+| `scaling-memory-check` |           4 |            0.2784 |    1.003 |     1.437 |     2.664 |     2.724 |
+| `scaling-memory-check` |           2 |            1.2604 |    0.998 |     1.537 |     1.662 |     1.199 |
+| `scaling-memory-check` |           1 |            5.6851 |    1.181 |     1.688 |     1.700 |     1.342 |
+
+### Scaling and repeatability
+
+- **4 m.** In the primary session, doubling from four to eight threads changed
+  the median by only 0.15% (0.1072 to 0.1074 s). The ranges overlapped, and
+  efficiency fell from 67.8% to 33.9%. Eight threads were faster than four in
+  both controls. The repeatable result was the eight-thread speedup of 2.71–2.72×.
+- **2 m.** Four threads had the lowest median in all three sessions. Its advantage
+  over two was only 0.28% in the first control. Going from four to eight raised
+  median time by 12.6% in the primary session and by 1.3% and 38.6% in the two controls.
+- **1 m.** Two threads had the lowest primary median (3.258 s), followed by four
+  (3.502 s) and eight (3.951 s). Both controls favored four over two. Eight was
+  slower than both in every session, although it still beat compiled serial.
+  The primary two-thread range (2.953–4.534 s) overlaps both other ranges.
+  Min–max bars describe observed variability. They do not give confidence intervals.
+- **One worker.** The primary parallel median was 4.7% slower than serial at 4 m,
+  1.4% faster at 2 m and 1.2% slower at 1 m. Serial and one-thread ranges overlapped
+  on all three grids. The largest reversal was at 1 m in the memory check
+  (serial 5.685 s, parallel 4.813 s). The one-thread difference thus varies with
+  the session. The 101.5% primary efficiency at 2 m reflects the lower median
+  of the one-thread parallel backend. The timings include differences between
+  the compiled kernels as well as repeat-to-repeat variability.
+
+Across all three sessions, 2/4/8 threads gave sublinear speedups relative to
+compiled serial, and the coarsest grid scaled best at eight threads. The three
+pressure arrays, three coefficient arrays and Boolean mask occupy 25 bytes per
+cell, or about 4.5, 17.9 and 71.5 MiB across the grids. As the grid grows, less of this working set may
+be reused from CPU caches, increasing traffic to shared memory. Every recurrence
+also incurs parallel dispatch and requires workers to finish before buffers
+rotate. CPU frequency under load and scheduling by the guest and Windows host
+could contribute to session variability. The runs did not collect cache, bandwidth,
+clock, temperature or scheduling counters to distinguish these explanations.
+
+### Memory diagnostics
+
+During the primary run, the operator's `vmstat 1` samples showed 2.06–2.07 GiB
+of free guest RAM, zero swap use or activity, and zero I/O wait. Sampled CPU use
+was broadly consistent with the requested thread counts. For the five-repeat
+memory check, the operator's `/usr/bin/time -v` report gave peak RSS of 512,744 KiB
+(500.7 MiB), zero major page faults, 79,093 minor faults and zero swaps. The
+whole command used 432.27 s of user CPU time and 1.56 s of system CPU time,
+took 149.05 s of wall time and exited with status 0. These external observations
+support adequate guest RAM capacity for the measured workload. Available memory
+bandwidth, host-side paging, thermal behavior and scheduling remain unmeasured.
+
+The historical 4 m run on the Ryzen 5 5600H is reported separately in section 9.
 
 ## 8. Acceptance and deliverables
 
-Required: all four scenario configs, serial and Numba-parallel solvers, boundary, initial pulse, mask and receiver tests, numerical evidence from scenarios 01–03, an animation of scenario 04, reproducible benchmark data and clear instructions. Plotting and rendering are separate later tasks. The numerical tolerance targets above are provisional until experiments are actually run: document any failure, investigate it, and report a justified adjustment rather than silently relaxing thresholds. A visually attractive animation alone is not numerical verification.
+Required: all four scenario configs, serial and Numba-parallel solvers, boundary, initial pulse, mask and receiver tests, numerical evidence from scenarios 01–03, an animation of scenario 04, reproducible benchmark data and clear instructions. Benchmark plotting runs independently of animation rendering. The numerical tolerance targets above are provisional until experiments are actually run: document any failure, investigate it, and report a justified adjustment rather than silently relaxing thresholds. A visually attractive animation alone is not numerical verification.
 
 ## 9. Engine validation and representative timing (2026-12-14)
 
@@ -181,15 +313,11 @@ run does not isolate their individual costs. No counters or bandwidth experiment
 was performed, and these results imply no speedup guarantee on another grid or
 machine.
 
-Historical raw repeats from that earlier runner are in [timings.csv](../results/benchmarks/timings.csv), with
-[environment.json](../results/benchmarks/environment.json) holding versions,
-topology, thread limits, skipped counts, validation errors and summaries.
-[Diagnostic output](../results/diagnostics/parallel.txt) includes the parallel
-and type reports. These generated files are local and Git-ignored. The current
-runner prints to the console by default and can save JSON when explicitly
-requested; it no longer generates CSV. The commands above record the earlier
-measurement rather than the current output format. No new performance runs were
-collected during the subsequent runnable-tools update below.
+The original 5600H raw CSV, environment JSON and diagnostics were local artifacts
+of the earlier runner. The retained source for this machine is the rounded
+table above. The four historical figure pairs in
+`results/benchmarks/historical-5600h-h4/figures/` were drawn from that table.
+Section 7 uses the 5700U's own raw JSON and baselines for all three newer sweeps.
 
 The same timed function performs synchronous kernel calls and buffer rotation
 for both backends. Setup, JIT, allocation/reset, Taylor initialization, spare-buffer
@@ -197,7 +325,7 @@ cleanup, diagnostics, validation and I/O are excluded. Both include normal Pytho
 per-step dispatch. Throughput counts all visited cells, including solids. The
 runner supports the configured h=4/2/1 m sweep and optional 0.5 m grid, but only
 h=4 m was measured here. Fixed recurrence counts across h are neither weak scaling
-nor equal physical duration. Benchmark plots, streamed general output, the complete
+nor equal physical duration. Streamed general output, the complete
 scenario-04 animation and full-grid sponge reruns remain later work. Production
 scenario-01/02/03 receiver traces are reported in sections 3–5. The older 21.71 dB
 sponge result in section 3 was not rerun.
@@ -207,8 +335,8 @@ sponge result in section 3 was not rerun.
 After the user's follow-up, benchmarks became console-only by default. Scenario,
 grid spacing, thread counts, update count, repeat count and compute dtype can be
 overridden at execution without changing physical configs. An optional explicit
-`--output` saves raw JSON timings and environment/validation/summaries. No CSV,
-plots or animations are generated by the current tools. The numerical kernels
+`--output` saves raw JSON timings and environment/validation/summaries. The
+standalone plotter consumes these summaries as described in section 7. The numerical kernels
 and fair timed region are unchanged from section 9.
 
 `configs/benchmark_smoke.toml` provides a short serial/parallel pipeline example.

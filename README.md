@@ -38,7 +38,7 @@ parallel-acoustic-waves/
 │   └── benchmark_smoke.toml
 ├── src/acoustic_waves/             # configuration, model, operators, both solvers, energy
 ├── scripts/                        # final-state CLI, diagnostics, sponge experiment
-├── benchmarks/                     # configured timing runner
+├── benchmarks/                     # timing runner and offline scaling plots
 ├── examples/                       # frame iteration without rendering or file output
 ├── animations/                     # planned Manim scene
 ├── tests/                          # unit, backend-agreement and physics tests
@@ -59,27 +59,26 @@ parallel-acoustic-waves/
 - [Data format](docs/data_format.md): TOML schema, NPY/JSON contract and Manim rendering rules.
 - [Experiments](docs/experiments.md): verification, final scenario and performance analysis.
 
-## Implementation status (2026-12-14)
+## Implementation status
 
 The compiled serial and row-parallel Numba engines are implemented with matching
 masked-neighbor arithmetic and `fastmath=False`. Both reuse the initial pulse,
 Taylor first step, coefficients and three pressure buffers. The supplied 410 m
 sponge, constant density and single-circle geometry are unchanged.
 
-Local verification: 135 pytest cases passed and Ruff passed in the prepared WSL
-environment. Tests include independent NumPy, energy, smooth-mode convergence,
+The earlier WSL verification passed 135 tests. The plotting update passed 141
+tests and Ruff in the existing Windows Python 3.12.16 environment.
+Tests include independent NumPy, energy, smooth-mode convergence,
 CFL, interface-amplitude and rigid-mask checks for the parallel path. Fresh Numba
 diagnostics identify the outer row loop as parallel. Float32 arrays retain the
 serial baseline's float64 flux accumulation; this is not pure float32 arithmetic.
 
-The representative 500×375, float32, 500-recurrence benchmark used five repeats.
-Median times were 0.517701 s serial and 0.533696/0.299293/0.235261/0.199717 s
-parallel at 1/2/4/8 threads on a Ryzen 5 5600H under WSL2. Eight threads exceed
-the host's six physical cores. See [measured evidence](docs/experiments.md#9-engine-validation-and-representative-timing-2026-12-14)
-for spreads, environment, commands and limitations. Other benchmark grids remain
-unmeasured. General receiver/output integration and Manim remain planned. A
+Three complete WSL2 sweeps on a Ryzen 7 5700U cover 4, 2 and 1 m grids with
+500 recurrence updates on float32 arrays. All 300 measured final-state pairs agreed
+with compiled serial to a recorded maximum absolute error of zero. General
+receiver/output integration and Manim remain planned. A
 standalone study script samples traces from `iter_frames`; the simulation CLI still
-reports final states, and no plots or animations are generated.
+reports final states.
 
 ## Environment setup
 
@@ -107,18 +106,18 @@ This creates a local `.venv` environment and installs the project and its develo
 
 ### Windows with WSL Ubuntu
 
-Run the Linux environment through WSL. From PowerShell in this checkout:
+From PowerShell in the repository root, enter the configured Linux distribution:
 
 ```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && uv sync --locked --link-mode copy'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/ruff check .'
+wsl -d Ubuntu-24.04
 ```
 
-Adjust the checkout path for your machine. This `.venv` contains `bin/python` and
-must be used from Linux/WSL; it cannot be activated with Windows `Scripts` commands.
-Keep the virtual environment local and ignored by Git. The same lockfile is used
-on both platforms; a native Windows checkout needs its own Windows environment.
+In each new WSL shell, select the existing Linux environment before running `uv`.
+The checkout can stay on the Windows filesystem under `/mnt/c/`.
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/parallel-acoustic-waves"
+```
 
 ### Visualization dependencies
 
@@ -153,13 +152,12 @@ uv sync --locked --extra visualization
 
 ### Running commands
 
-Use the prepared Linux environment without activation or implicit synchronization.
-From PowerShell:
+From the repository root in the prepared WSL shell:
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python --version'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/ruff check .'
+```bash
+uv run --locked --extra visualization python --version
+uv run --locked --extra visualization python -m pytest -q
+uv run --locked --extra visualization ruff check .
 ```
 
 The `pyproject.toml`, `uv.lock`, and `.python-version` files are tracked in Git to ensure a reproducible environment across different machines. The local `.venv` directory must not be committed.
@@ -170,10 +168,10 @@ The CLI selects the existing package runners and reports finite fields, zero sol
 sentinels, precision, threads and time levels. It does not write snapshots or
 receiver traces and does not accept `--output`.
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/simulate.py --config configs/01_homogeneous.toml --backend serial --dtype float64 --steps 100'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/simulate.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --dtype float32 --steps 100'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/inspect_parallel.py --types'
+```bash
+uv run --locked --extra visualization python scripts/simulate.py --config configs/01_homogeneous.toml --backend serial --dtype float64 --steps 100
+uv run --locked --extra visualization python scripts/simulate.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --dtype float32 --steps 100
+uv run --locked --extra visualization python scripts/inspect_parallel.py --types
 ```
 
 `--steps` counts recurrence updates after initialization of p0/p1. With `k`
@@ -187,27 +185,53 @@ to the current Numba setting and must lie in the initialized runtime range.
 The existing scenario-01 sponge measurement is also implemented and can be rerun
 separately from the fast tests:
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python scripts/measure_sponge.py'
+```bash
+uv run --locked --extra visualization python scripts/measure_sponge.py
 ```
 
-Small runnable benchmark check, followed by a representative comparison:
+### Benchmarking and plotting
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python benchmarks/benchmark.py --config configs/benchmark_smoke.toml'
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python benchmarks/benchmark.py --config configs/benchmark.toml --scenario configs/04_layered_circle.toml --h 4 --threads 1 2 4'
+The primary run, `scaling-repeat10`, has ten repeats per configuration. The
+two five-repeat controls, `scaling` and `scaling-memory-check`, each use their
+own serial baselines. The table gives the primary run's ratio of serial to
+parallel median time on each grid.
+
+| Grid (spacing)    | Serial time | 2 threads | 4 threads | 8 threads |
+| ----------------- | ----------: | --------: | --------: | --------: |
+| 500 × 375 (4 m)   |     0.291 s |     1.56× |     2.71× |     2.71× |
+| 1000 × 750 (2 m)  |     1.166 s |     1.32× |     1.50× |     1.33× |
+| 2000 × 1500 (1 m) |     4.853 s |     1.49× |     1.39× |     1.23× |
+
+Eight threads took longer than four on both finer grids in all three sessions.
+On the 4 m grid all three sessions reached about 2.71–2.72× at eight threads.
+The earlier Ryzen 5 5600H result (2.59× at eight threads, 4 m only) is a
+separate experiment. [Repeat ranges, control runs and memory diagnostics](docs/experiments.md#7-performance-experiments)
+
+To regenerate the primary figures from the saved JSON, run from the repository root in WSL:
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/parallel-acoustic-waves"
+uv run --locked --extra visualization python benchmarks/plot_benchmark.py results/benchmarks/scaling-repeat10
 ```
 
-The runner is console-only by default and creates no CSV files. It checks both
-final levels against compiled serial outside timing, then prints individual
-repeats, median/min/max, speedup, efficiency and million visited cells/s. The smoke
-config uses 20 recurrences to check the pipeline; it is not representative timing.
-An automated example also deliberately breaks the parallel update to verify that
-the benchmark rejects incorrect results:
+For fresh measurements, run the smoke check (20 updates) and then the primary
+workload on an idle machine. Each benchmark requires a new output directory.
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python -m pytest -q tests/test_execution.py -k benchmark'
+```bash
+uv run --locked --extra visualization python benchmarks/benchmark.py --config configs/benchmark_smoke.toml --output results/benchmarks/repro-smoke
+uv run --locked --extra visualization python benchmarks/plot_benchmark.py results/benchmarks/repro-smoke
+uv run --locked --extra visualization python benchmarks/benchmark.py --config configs/benchmark.toml --repeats 10 --output results/benchmarks/repro-repeat10
+uv run --locked --extra visualization python benchmarks/plot_benchmark.py results/benchmarks/repro-repeat10
 ```
+
+The runner prints the measurements and checks both final levels against compiled
+serial outside timing. Omitting `--output` gives a console-only run. Each saved run
+contains raw repeats in `timings.json` and validated summaries in `environment.json`.
+Rerun just the plotting command to regenerate `figures/{runtime,speedup,efficiency,throughput}.{png,pdf}`
+inside that run. The separate serial tick is the compiled reference for each grid.
+Circles at one thread measure the parallel backend. Runtime bars span the
+observed minimum and maximum. The primary PNG and PDF files are in
+`results/benchmarks/scaling-repeat10/figures/`.
 
 `--scenario` can select any of the four supplied physical configs, or another valid
 scenario file. Without that flag, the benchmark file's scenario path is resolved
@@ -216,20 +240,18 @@ relative to the benchmark file. CLI paths are relative to the working directory.
 without editing physical configs. Spacing must still give an integral grid and an
 aligned interface; dt scales with h. Unavailable thread counts are skipped and
 reported. At least five repeats are required. Omitting `--h` uses the required
-4/2/1 m sweep; `--include-optional` adds 0.5 m. The full sweep remains unmeasured.
+4/2/1 m sweep. Use `--include-optional` to add 0.5 m.
 
-If explicitly requested with `--output NEW_DIRECTORY`, raw records go to
-`timings.json` and settings/validation/summaries to `environment.json`; existing
-directories are refused. Setup, JIT, allocation, Taylor initialization, cleanup,
-validation and I/O are excluded from timing. Both backends include the same Python
-dispatch and buffer rotations. No plotting code is included.
+Both backends time the same loop, including Python dispatch and buffer rotations.
+Setup, JIT, allocation, Taylor initialization, cleanup, validation and I/O run
+outside the timer. Throughput counts every visited cell, including solids.
 
 ### Frames for a future animator
 
 Run the frame-consumption example with any scenario config:
 
-```powershell
-wsl -d Ubuntu --exec bash -lc 'cd /mnt/d/Skoltech/HighPerfPython/Project/parallel-acoustic-waves && .venv/bin/python examples/iterate_frames.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --steps 100 --stride 10'
+```bash
+uv run --locked --extra visualization python examples/iterate_frames.py --config configs/04_layered_circle.toml --backend parallel --threads 4 --steps 100 --stride 10
 ```
 
 This checks the frames and prints a summary without saving fields or rendering
@@ -264,20 +286,20 @@ No completed animation run or general receiver API is claimed by this CLI.
 
 ## Current project status
 
-| Area                                                                    | Status | Done / remaining                                                                                                                                                                     | Waiting for       |
-| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| Grid, configuration, model geometry, masked operators and serial solver | Done   | Core solver, rigid mask, sponge, initialization and buffer rotation                                                                                                                  | —                 |
-| Numerical unit checks                                                   | Done   | Operators, energy identity, near-limit CFL, smooth-mode convergence, signed interface coefficients, +1 rigid-wall reflection, dtype/backend agreement and reduced-grid circle checks | —                 |
-| Scenario 01 sponge absorption                                           | Done   | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py`                                                                                     | —                 |
-| Strict unknown-key and receiver-cell config validation                  | Done   | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells                                                                                                   | —                 |
-| Scenario 01/03 receiver-trace studies                                   | Done   | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                        | —                 |
-| Scenario 02 interface-arrival validation                                | Done   | Reflected/transmitted peak timing and h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                  | —                 |
-| Parallel solver and serial/parallel comparison                          | Done   | Row-wise `prange`, matching arithmetic, thread control and correctness tests                                                                                                         | —                 |
-| Simulation CLI and frame iterator                                       | Done   | Final-state reports and independent signed pressure frames for all four scenarios                                                                                                    | —                 |
-| General result writer                                                   | TODO   | Streamed snapshots, metadata and receiver histories are not integrated                                                                                                               | Output API        |
-| Benchmark runner                                                        | Done   | Console comparisons, optional JSON records, smoke checks and one representative measured grid                                                                                        | —                 |
-| Full benchmark sweep and plots                                          | TODO   | Other grid sizes remain unmeasured; plotting is a separate task                                                                                                                      | Benchmark results |
-| Scenario 04 Manim animation                                             | TODO   | No completed-run reader or scene yet                                                                                                                                                 | Result files      |
+| Area                                                                    | Status | Done / remaining                                                                                                                                                                     | Waiting for  |
+| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Grid, configuration, model geometry, masked operators and serial solver | Done   | Core solver, rigid mask, sponge, initialization and buffer rotation                                                                                                                  | —            |
+| Numerical unit checks                                                   | Done   | Operators, energy identity, near-limit CFL, smooth-mode convergence, signed interface coefficients, +1 rigid-wall reflection, dtype/backend agreement and reduced-grid circle checks | —            |
+| Scenario 01 sponge absorption                                           | Done   | 21.71 dB reduction at `left_far` over 0.80–0.96 s; reproducible with `scripts/measure_sponge.py`                                                                                     | —            |
+| Strict unknown-key and receiver-cell config validation                  | Done   | Rejects unknown keys and validates receiver bounds plus nonzero-weight fluid cells                                                                                                   | —            |
+| Scenario 01/03 receiver-trace studies                                   | Done   | Scenario 01 lag and scenario 03 h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                        | —            |
+| Scenario 02 interface-arrival validation                                | Done   | Reflected/transmitted peak timing and h=4/2/1 m refinement; reproducible with `scripts/measure_receiver_studies.py`                                                                  | —            |
+| Parallel solver and serial/parallel comparison                          | Done   | Row-wise `prange`, matching arithmetic, thread control and correctness tests                                                                                                         | —            |
+| Simulation CLI and frame iterator                                       | Done   | Final-state reports and independent signed pressure frames for all four scenarios                                                                                                    | —            |
+| General result writer                                                   | TODO   | Streamed snapshots, metadata and receiver histories are not integrated                                                                                                               | Output API   |
+| Benchmark runner and scaling sweep                                      | Done   | Three WSL2 sweeps on 4/2/1 m grids, numerical agreement, raw JSON and tracked measurement summaries                                                                                  | —            |
+| Benchmark plots                                                         | Done   | Four offline figures in PNG and PDF from a completed benchmark summary                                                                                                               | —            |
+| Scenario 04 Manim animation                                             | TODO   | No completed-run reader or scene yet                                                                                                                                                 | Result files |
 
 The numerical checks are unit-scale verification, not a substitute for production observations. The measured sponge and receiver-trace results are numerical simulation results, not experimental measurements. General receiver/output integration remains TODO.
 

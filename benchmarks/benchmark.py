@@ -297,7 +297,9 @@ def main(argv: list[str] | None = None) -> None:
             args.output.mkdir(parents=True, exist_ok=False)
         except OSError as error:
             parser.error(f"output must be a new directory: {error}")
-        (args.output / "environment.json").write_text(json.dumps(info, indent=2) + "\n")
+        (args.output / "environment.json").write_text(
+            json.dumps(info, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
     print(
         f"scenario={base.scenario_id} dtype={settings.dtype} "
         f"updates={settings.updates} repeats={settings.repeats}",
@@ -378,8 +380,12 @@ def main(argv: list[str] | None = None) -> None:
         set_num_threads(original)
         info["restored_threads"] = get_num_threads()
         if args.output is not None:
-            (args.output / "timings.json").write_text(json.dumps(rows, indent=2) + "\n")
-            (args.output / "environment.json").write_text(json.dumps(info, indent=2) + "\n")
+            (args.output / "timings.json").write_text(
+                json.dumps(rows, indent=2) + "\n", encoding="utf-8", newline="\n"
+            )
+            (args.output / "environment.json").write_text(
+                json.dumps(info, indent=2) + "\n", encoding="utf-8", newline="\n"
+            )
     print("\nbackend threads h_m median_s min_s max_s speedup efficiency Mvisited_cells/s")
     for row in info["summary"]:
         print(

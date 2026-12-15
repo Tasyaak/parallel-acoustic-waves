@@ -7,8 +7,9 @@ Compare a compiled serial and a compiled shared-memory parallel implementation o
 **Implementation status:** both compiled kernels are implemented in
 `src/acoustic_waves/solver.py`, with the serial kernel as the comparison baseline
 and NumPy/physics checks providing independent validation. The row-wise `prange`
-backend, thread control, benchmark runner and a representative h=4 m timing
-comparison are complete. The full timing sweep and plots remain later work.
+backend, thread control, benchmark runner and offline plots are implemented.
+See the [performance experiments](experiments.md#7-performance-experiments) for
+the current sweep protocol, figures and measurements.
 
 ## 2. Dependencies and task decomposition
 

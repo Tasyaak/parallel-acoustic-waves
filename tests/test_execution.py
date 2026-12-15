@@ -81,6 +81,8 @@ def test_benchmark_writes_raw_repeats_validates_and_preserves_threads(
         args += ["--scenario", str(CONFIG_DIR / f"{scenario_name}.toml")]
     benchmark_main(args)
     assert get_num_threads() == original
+    for name in ("timings.json", "environment.json"):
+        assert b"\r\n" not in (output / name).read_bytes()
     rows = json.loads((output / "timings.json").read_text())
     assert len(rows) == 10
     assert {row["backend"] for row in rows} == {"serial", "parallel"}
