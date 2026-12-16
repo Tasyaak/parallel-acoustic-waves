@@ -1,0 +1,1537 @@
+# HPPL!: open-stencil rigid lettering as a union of overlapping disks.
+# Each P has an open 46 m nominal gap between its bowl and stem.
+# Standalone scenario, SI units; no changes to the solver or renderer required.
+schema_version = 2
+scenario_id = "06_homogeneous_hppl_stencil"
+
+[grid]
+lx_m = 2000.0
+ly_m = 1500.0
+h_m = 2.0
+
+[time]
+dt_s = 0.0004
+duration_s = 1.2
+
+[medium]
+density_kg_m3 = 1000.0
+kind = "homogeneous"
+c_m_s = 1500.0
+
+[initial_pulse]
+x_m = 1080.0
+y_m = 510.0
+radius_m = 80.0
+amplitude_pa = 1.0
+
+[boundary]
+sponge_width_m = 410.0
+sigma_max_s_inv = 180.0
+
+# H
+[[obstacles]]
+id = "h_001"
+center_m = [480.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_002"
+center_m = [480.000, 533.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_003"
+center_m = [480.000, 542.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_004"
+center_m = [480.000, 551.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_005"
+center_m = [480.000, 560.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_006"
+center_m = [480.000, 569.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_007"
+center_m = [480.000, 577.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_008"
+center_m = [480.000, 586.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_009"
+center_m = [480.000, 595.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_010"
+center_m = [480.000, 604.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_011"
+center_m = [480.000, 613.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_012"
+center_m = [480.000, 622.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_013"
+center_m = [480.000, 630.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_014"
+center_m = [480.000, 639.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_015"
+center_m = [480.000, 648.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_016"
+center_m = [480.000, 657.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_017"
+center_m = [480.000, 666.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_018"
+center_m = [480.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_019"
+center_m = [480.000, 683.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_020"
+center_m = [480.000, 692.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_021"
+center_m = [480.000, 701.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_022"
+center_m = [480.000, 710.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_023"
+center_m = [480.000, 719.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_024"
+center_m = [480.000, 727.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_025"
+center_m = [480.000, 736.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_026"
+center_m = [480.000, 745.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_027"
+center_m = [480.000, 754.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_028"
+center_m = [480.000, 763.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_029"
+center_m = [480.000, 772.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_030"
+center_m = [480.000, 780.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_031"
+center_m = [480.000, 789.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_032"
+center_m = [480.000, 798.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_033"
+center_m = [480.000, 807.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_034"
+center_m = [480.000, 816.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_035"
+center_m = [480.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_036"
+center_m = [610.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_037"
+center_m = [610.000, 533.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_038"
+center_m = [610.000, 542.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_039"
+center_m = [610.000, 551.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_040"
+center_m = [610.000, 560.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_041"
+center_m = [610.000, 569.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_042"
+center_m = [610.000, 577.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_043"
+center_m = [610.000, 586.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_044"
+center_m = [610.000, 595.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_045"
+center_m = [610.000, 604.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_046"
+center_m = [610.000, 613.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_047"
+center_m = [610.000, 622.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_048"
+center_m = [610.000, 630.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_049"
+center_m = [610.000, 639.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_050"
+center_m = [610.000, 648.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_051"
+center_m = [610.000, 657.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_052"
+center_m = [610.000, 666.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_053"
+center_m = [610.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_054"
+center_m = [610.000, 683.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_055"
+center_m = [610.000, 692.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_056"
+center_m = [610.000, 701.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_057"
+center_m = [610.000, 710.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_058"
+center_m = [610.000, 719.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_059"
+center_m = [610.000, 727.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_060"
+center_m = [610.000, 736.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_061"
+center_m = [610.000, 745.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_062"
+center_m = [610.000, 754.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_063"
+center_m = [610.000, 763.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_064"
+center_m = [610.000, 772.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_065"
+center_m = [610.000, 780.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_066"
+center_m = [610.000, 789.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_067"
+center_m = [610.000, 798.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_068"
+center_m = [610.000, 807.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_069"
+center_m = [610.000, 816.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_070"
+center_m = [610.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_071"
+center_m = [488.667, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_072"
+center_m = [497.333, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_073"
+center_m = [506.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_074"
+center_m = [514.667, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_075"
+center_m = [523.333, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_076"
+center_m = [532.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_077"
+center_m = [540.667, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_078"
+center_m = [549.333, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_079"
+center_m = [558.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_080"
+center_m = [566.667, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_081"
+center_m = [575.333, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_082"
+center_m = [584.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_083"
+center_m = [592.667, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "h_084"
+center_m = [601.333, 675.000]
+radius_m = 22.0
+
+# P1
+[[obstacles]]
+id = "p1_001"
+center_m = [700.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_002"
+center_m = [700.000, 533.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_003"
+center_m = [700.000, 542.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_004"
+center_m = [700.000, 551.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_005"
+center_m = [700.000, 560.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_006"
+center_m = [700.000, 569.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_007"
+center_m = [700.000, 577.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_008"
+center_m = [700.000, 586.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_009"
+center_m = [700.000, 595.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_010"
+center_m = [700.000, 604.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_011"
+center_m = [700.000, 613.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_012"
+center_m = [700.000, 622.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_013"
+center_m = [700.000, 630.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_014"
+center_m = [700.000, 639.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_015"
+center_m = [700.000, 648.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_016"
+center_m = [700.000, 657.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_017"
+center_m = [700.000, 666.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_018"
+center_m = [700.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_019"
+center_m = [700.000, 683.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_020"
+center_m = [700.000, 692.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_021"
+center_m = [700.000, 701.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_022"
+center_m = [700.000, 710.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_023"
+center_m = [700.000, 719.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_024"
+center_m = [700.000, 727.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_025"
+center_m = [700.000, 736.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_026"
+center_m = [700.000, 745.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_027"
+center_m = [700.000, 754.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_028"
+center_m = [700.000, 763.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_029"
+center_m = [700.000, 772.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_030"
+center_m = [700.000, 780.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_031"
+center_m = [700.000, 789.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_032"
+center_m = [700.000, 798.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_033"
+center_m = [700.000, 807.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_034"
+center_m = [700.000, 816.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_035"
+center_m = [700.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_036"
+center_m = [709.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_037"
+center_m = [718.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_038"
+center_m = [727.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_039"
+center_m = [736.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_040"
+center_m = [745.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_041"
+center_m = [754.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_042"
+center_m = [763.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_043"
+center_m = [772.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_044"
+center_m = [781.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_045"
+center_m = [790.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_046"
+center_m = [798.773, 824.448]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_047"
+center_m = [807.408, 822.801]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_048"
+center_m = [815.769, 820.084]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_049"
+center_m = [823.723, 816.341]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_050"
+center_m = [831.145, 811.631]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_051"
+center_m = [837.918, 806.028]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_052"
+center_m = [843.936, 799.620]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_053"
+center_m = [849.103, 792.508]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_054"
+center_m = [853.338, 784.805]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_055"
+center_m = [856.574, 776.631]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_056"
+center_m = [858.760, 768.117]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_057"
+center_m = [859.862, 759.395]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_058"
+center_m = [859.862, 750.605]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_059"
+center_m = [858.760, 741.883]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_060"
+center_m = [856.574, 733.369]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_061"
+center_m = [853.338, 725.195]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_062"
+center_m = [849.103, 717.492]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_063"
+center_m = [843.936, 710.380]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_064"
+center_m = [837.918, 703.972]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_065"
+center_m = [831.145, 698.369]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_066"
+center_m = [823.723, 693.659]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_067"
+center_m = [815.769, 689.916]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_068"
+center_m = [807.408, 687.199]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_069"
+center_m = [798.773, 685.552]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p1_070"
+center_m = [790.000, 685.000]
+radius_m = 22.0
+
+# P2
+[[obstacles]]
+id = "p2_001"
+center_m = [950.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_002"
+center_m = [950.000, 533.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_003"
+center_m = [950.000, 542.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_004"
+center_m = [950.000, 551.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_005"
+center_m = [950.000, 560.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_006"
+center_m = [950.000, 569.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_007"
+center_m = [950.000, 577.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_008"
+center_m = [950.000, 586.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_009"
+center_m = [950.000, 595.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_010"
+center_m = [950.000, 604.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_011"
+center_m = [950.000, 613.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_012"
+center_m = [950.000, 622.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_013"
+center_m = [950.000, 630.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_014"
+center_m = [950.000, 639.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_015"
+center_m = [950.000, 648.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_016"
+center_m = [950.000, 657.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_017"
+center_m = [950.000, 666.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_018"
+center_m = [950.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_019"
+center_m = [950.000, 683.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_020"
+center_m = [950.000, 692.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_021"
+center_m = [950.000, 701.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_022"
+center_m = [950.000, 710.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_023"
+center_m = [950.000, 719.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_024"
+center_m = [950.000, 727.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_025"
+center_m = [950.000, 736.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_026"
+center_m = [950.000, 745.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_027"
+center_m = [950.000, 754.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_028"
+center_m = [950.000, 763.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_029"
+center_m = [950.000, 772.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_030"
+center_m = [950.000, 780.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_031"
+center_m = [950.000, 789.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_032"
+center_m = [950.000, 798.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_033"
+center_m = [950.000, 807.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_034"
+center_m = [950.000, 816.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_035"
+center_m = [950.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_036"
+center_m = [959.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_037"
+center_m = [968.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_038"
+center_m = [977.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_039"
+center_m = [986.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_040"
+center_m = [995.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_041"
+center_m = [1004.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_042"
+center_m = [1013.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_043"
+center_m = [1022.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_044"
+center_m = [1031.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_045"
+center_m = [1040.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_046"
+center_m = [1048.773, 824.448]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_047"
+center_m = [1057.408, 822.801]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_048"
+center_m = [1065.769, 820.084]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_049"
+center_m = [1073.723, 816.341]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_050"
+center_m = [1081.145, 811.631]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_051"
+center_m = [1087.918, 806.028]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_052"
+center_m = [1093.936, 799.620]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_053"
+center_m = [1099.103, 792.508]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_054"
+center_m = [1103.338, 784.805]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_055"
+center_m = [1106.574, 776.631]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_056"
+center_m = [1108.760, 768.117]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_057"
+center_m = [1109.862, 759.395]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_058"
+center_m = [1109.862, 750.605]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_059"
+center_m = [1108.760, 741.883]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_060"
+center_m = [1106.574, 733.369]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_061"
+center_m = [1103.338, 725.195]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_062"
+center_m = [1099.103, 717.492]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_063"
+center_m = [1093.936, 710.380]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_064"
+center_m = [1087.918, 703.972]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_065"
+center_m = [1081.145, 698.369]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_066"
+center_m = [1073.723, 693.659]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_067"
+center_m = [1065.769, 689.916]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_068"
+center_m = [1057.408, 687.199]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_069"
+center_m = [1048.773, 685.552]
+radius_m = 22.0
+
+[[obstacles]]
+id = "p2_070"
+center_m = [1040.000, 685.000]
+radius_m = 22.0
+
+# L
+[[obstacles]]
+id = "l_001"
+center_m = [1200.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_002"
+center_m = [1200.000, 816.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_003"
+center_m = [1200.000, 807.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_004"
+center_m = [1200.000, 798.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_005"
+center_m = [1200.000, 789.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_006"
+center_m = [1200.000, 780.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_007"
+center_m = [1200.000, 772.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_008"
+center_m = [1200.000, 763.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_009"
+center_m = [1200.000, 754.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_010"
+center_m = [1200.000, 745.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_011"
+center_m = [1200.000, 736.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_012"
+center_m = [1200.000, 727.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_013"
+center_m = [1200.000, 719.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_014"
+center_m = [1200.000, 710.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_015"
+center_m = [1200.000, 701.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_016"
+center_m = [1200.000, 692.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_017"
+center_m = [1200.000, 683.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_018"
+center_m = [1200.000, 675.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_019"
+center_m = [1200.000, 666.176]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_020"
+center_m = [1200.000, 657.353]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_021"
+center_m = [1200.000, 648.529]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_022"
+center_m = [1200.000, 639.706]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_023"
+center_m = [1200.000, 630.882]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_024"
+center_m = [1200.000, 622.059]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_025"
+center_m = [1200.000, 613.235]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_026"
+center_m = [1200.000, 604.412]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_027"
+center_m = [1200.000, 595.588]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_028"
+center_m = [1200.000, 586.765]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_029"
+center_m = [1200.000, 577.941]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_030"
+center_m = [1200.000, 569.118]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_031"
+center_m = [1200.000, 560.294]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_032"
+center_m = [1200.000, 551.471]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_033"
+center_m = [1200.000, 542.647]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_034"
+center_m = [1200.000, 533.824]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_035"
+center_m = [1200.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_036"
+center_m = [1209.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_037"
+center_m = [1218.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_038"
+center_m = [1227.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_039"
+center_m = [1236.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_040"
+center_m = [1245.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_041"
+center_m = [1254.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_042"
+center_m = [1263.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_043"
+center_m = [1272.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_044"
+center_m = [1281.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_045"
+center_m = [1290.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_046"
+center_m = [1299.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_047"
+center_m = [1308.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_048"
+center_m = [1317.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_049"
+center_m = [1326.000, 525.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "l_050"
+center_m = [1335.000, 525.000]
+radius_m = 22.0
+
+# EXCLAMATION
+[[obstacles]]
+id = "exclamation_001"
+center_m = [1450.000, 825.000]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_002"
+center_m = [1450.000, 816.136]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_003"
+center_m = [1450.000, 807.273]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_004"
+center_m = [1450.000, 798.409]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_005"
+center_m = [1450.000, 789.545]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_006"
+center_m = [1450.000, 780.682]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_007"
+center_m = [1450.000, 771.818]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_008"
+center_m = [1450.000, 762.955]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_009"
+center_m = [1450.000, 754.091]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_010"
+center_m = [1450.000, 745.227]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_011"
+center_m = [1450.000, 736.364]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_012"
+center_m = [1450.000, 727.500]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_013"
+center_m = [1450.000, 718.636]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_014"
+center_m = [1450.000, 709.773]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_015"
+center_m = [1450.000, 700.909]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_016"
+center_m = [1450.000, 692.045]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_017"
+center_m = [1450.000, 683.182]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_018"
+center_m = [1450.000, 674.318]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_019"
+center_m = [1450.000, 665.455]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_020"
+center_m = [1450.000, 656.591]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_021"
+center_m = [1450.000, 647.727]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_022"
+center_m = [1450.000, 638.864]
+radius_m = 22.0
+
+[[obstacles]]
+id = "exclamation_023"
+center_m = [1450.000, 630.000]
+radius_m = 22.0
+
+# DOT
+[[obstacles]]
+id = "dot_001"
+center_m = [1450.000, 525.000]
+radius_m = 22.0
+
+[[receivers]]
+id = "above_word"
+position_m = [1000.0, 900.0]
+
+[[receivers]]
+id = "below_word"
+position_m = [1000.0, 450.0]
+
+[output]
+snapshot_stride = 10
+dtype = "float32"

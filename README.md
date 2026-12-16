@@ -310,6 +310,23 @@ The scene disables animation caching and reads one signed field at a time.
 All movies share the same clipped ±0.10 Pa scale and show physical seconds.
 At 30 fps each of the 301 snapshots occupies one frame (10.033 s of video).
 
+For a side-by-side comparison or a single field with only coordinate axes, run
+the corresponding script from the repository root in PowerShell.
+
+```powershell
+uv run --locked --extra visualization python animations/pressure_pair.py configs/02_layered.toml configs/04_layered_circle.toml
+uv run --locked --extra visualization python animations/pressure_clean.py configs/05_homogeneous_hppl_stencil.toml
+```
+
+The first argument to the comparison appears on the left. Both panels share
+the same spatial and pressure scales and advance through common saved physical
+times. Each axis is in metres, with seven labelled ticks along the vertical axis.
+The scripts reuse a complete, full-duration export matching the selected TOML
+under `results/<config-stem>/`. If needed, they run the compiled serial solver
+and save a new export there. To use a particular run, pass its directory in
+place of the TOML. The MP4s are written to `media/videos/` at 1920 × 1080 and
+30 fps. Use `-o path/to/movie.mp4` to choose a different output path.
+
 ## Current project status
 
 | Area                                                                    | Status | Done / remaining                                                                                                                                                                     | Waiting for |

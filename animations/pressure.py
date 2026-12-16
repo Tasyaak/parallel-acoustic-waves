@@ -63,7 +63,7 @@ class PressureField(Scene):
         medium = cfg.medium
         title = "Two-layer medium" if medium.interface_y is not None else "Homogeneous medium"
         if cfg.obstacles:
-            title += " with a rigid circle"
+            title += " with rigid obstacles"
         label(title, -6.65, 3.55, 34, left=True)
         self.add(Line(point(-6.65, 3.18), point(6.65, 3.18), color=LINE, stroke_width=1))
         for fraction in (0, 0.25, 0.5, 0.75, 1):
